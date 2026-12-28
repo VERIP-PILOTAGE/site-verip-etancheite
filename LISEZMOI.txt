@@ -1,0 +1,10 @@
+SITE VERIP ETANCHEITE - MISE EN LIGNE
+- Déposez tout le contenu de ce dossier à la racine de l'hébergement (OVH : dossier www) en FTP.
+- Domaine prévu : www.verip06-etancheite.fr. S'il change, remplacez-le dans tous les fichiers .html, robots.txt et sitemap.xml (rechercher / remplacer).
+- Formulaire : il prépare un e-mail vers administratif@verip06-etancheite.fr, lu automatiquement par VERIP PILOTAGE (onglet Demandes).
+  Pour un envoi direct sans logiciel de messagerie : créez un formulaire Formspree et collez son adresse dans assets/app.js (const ACTION="...").
+- Photos : déposez-les dans assets/photos/ (1800 px maximum, visages et plaques floutés) et ajoutez la balise <figure> dans la page concernée.
+- Après la mise en ligne : déclarez le site dans Google Search Console (sitemap.xml) et reliez-le à votre fiche Google Business Profile.
+
+- Activez le certificat SSL gratuit (Let's Encrypt) dans l'espace client OVH et la redirection vers https://www. (fichier .htaccess fourni).
+- Polices hébergées sur le site (assets/fonts) : aucun appel à Google, aucun cookie, pas de bandeau de consentement nécessaire.

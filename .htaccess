@@ -1,0 +1,24 @@
+# Redirection vers https://www.verip06-etancheite.fr
+RewriteEngine On
+RewriteCond %{HTTPS} off [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.verip06-etancheite.fr/$1 [L,R=301]
+# Une seule adresse pour l'accueil : /index.html redirigé vers /
+RewriteCond %{THE_REQUEST} \s/+index\.html[\s?] [NC]
+RewriteRule ^index\.html$ https://www.verip06-etancheite.fr/ [L,R=301]
+# Adresse courte du QR code imprimé sur les devis et factures
+RewriteRule ^avis/?$ /avis.html [L]
+ErrorDocument 404 /404.html
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+Header set X-Frame-Options "SAMEORIGIN"
+Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+</IfModule>
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/jpeg "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 week"
+ExpiresByType application/javascript "access plus 1 week"
+</IfModule>
