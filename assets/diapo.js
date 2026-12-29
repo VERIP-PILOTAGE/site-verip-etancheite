@@ -1,7 +1,7 @@
 /* Accueil : un appui sur une carte de prestation ouvre la page complète de la prestation, qui défile toute seule */
 (function(){
  var cartes=document.querySelectorAll('.svc a[href*=".html"]');if(!cartes.length||!window.fetch||!window.DOMParser)return;
- var calme=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,VITESSE=45,cache={};
+ var calme=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches,VITESSE=70,cache={};
  var d=document.createElement('div');d.className='diapo lecteur';d.hidden=true;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','diapoT');
  d.innerHTML='<div class="diapo-fond" data-fermer></div><div class="diapo-boite"><div class="lect-tete"><h3 id="diapoT"></h3><button class="diapo-x" type="button" aria-label="Fermer" data-fermer>×</button></div>'+
  '<div class="lect-page" tabindex="0"></div><div class="diapo-barre"><i></i></div>'+
