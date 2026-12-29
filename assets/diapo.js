@@ -28,7 +28,7 @@
   contenu(url).then(function(doc){var m=doc.querySelector('main');if(!m){location.href=href;return}
    var bloc=ancre?doc.getElementById(ancre):null,html=bloc?bloc.outerHTML:m.innerHTML;
    page.innerHTML=html;page.querySelectorAll('img[loading]').forEach(function(i){i.removeAttribute('loading')});
-   page.querySelectorAll('.voir-aussi,script').forEach(function(x){x.remove()});
+   page.querySelectorAll('.voir-aussi,script,#coupe-3d').forEach(function(x){x.remove()});
    pos=0;page.scrollTop=0;attente=null;maj();lancer()}).catch(function(){location.href=href})}
  function fermer(){cancelAnimationFrame(raf);clearTimeout(attente);clearTimeout(reprise);attente=null;d.hidden=true;document.documentElement.classList.remove('diapo-ouvert');if(retour)retour.focus()}
  cartes.forEach(function(a){a.addEventListener('click',function(e){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();ouvrir(a)})});

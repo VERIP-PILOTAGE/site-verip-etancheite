@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coupe 3D d'une toiture-terrasse · VERIP ETANCHEITE</title><meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Archivo;font-weight:800;font-display:swap;src:url(fonts/archivo-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Archivo;font-weight:700;font-display:swap;src:url(fonts/archivo-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+:root{--ink:#34473A;--soft:#536657;--line:#DCE7D7;--card:#EEF6EB;--gold:#9ED08C;--goldink:#3D6A35}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;background:#fff}
+.note{background:#E6F3FB;border-bottom:1px solid #CFE6F4;padding:10px max(4vw,16px);font-size:14px;color:#2F5A73}
+.tete{padding:34px max(4vw,16px) 8px;max-width:1240px;margin:0 auto}
+.sur{font:700 13px Archivo,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--goldink);margin:0 0 6px}
+h1{font:800 clamp(28px,4.4vw,46px)/1.05 Archivo,sans-serif;text-transform:uppercase;margin:0 0 10px;letter-spacing:-.01em}
+.lead{font-size:17.5px;color:var(--soft);max-width:68ch;margin:0}
+.coupe{max-width:1240px;margin:18px auto 40px;padding:0 max(4vw,16px);display:grid;grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:22px;align-items:start}
+.scene{position:relative;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#F3F8FB 0%,#EAF2EC 70%,#E3ECE2 100%);aspect-ratio:4/3;box-shadow:0 1px 0 var(--line) inset,0 10px 30px rgba(52,71,58,.08);touch-action:pan-y}
+.scene canvas{display:block;width:100%;height:100%;cursor:grab}
+.scene canvas:active{cursor:grabbing}
+#reperes{position:absolute;inset:0;pointer-events:none}
+#traits{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.rep{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:7px;opacity:0;transition:opacity .5s;white-space:nowrap}
+.rep.vis{opacity:1}
+.rep b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--goldink);font:700 12px Archivo,sans-serif;color:var(--goldink);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.rep span{display:none}
+.gauche{min-width:0}
+.legende{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.legende li{display:flex;align-items:center;gap:7px;font:600 13.5px Inter,sans-serif;color:var(--soft);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 12px 5px 5px;opacity:.35;transition:opacity .5s,background .3s,color .3s;cursor:pointer}
+.legende li.vis{opacity:1}
+.legende li b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;border:2px solid var(--goldink);font:700 11.5px Archivo,sans-serif;color:var(--goldink)}
+.legende li.act{background:var(--goldink);color:#fff;border-color:var(--goldink)}
+.legende li.act b{border-color:#fff}
+.rep.act b{background:var(--goldink);color:#fff}
+.rep.act span{background:var(--goldink);color:#fff}
+.outils{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.outils button{font:600 13.5px Inter,sans-serif;color:var(--ink);background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer;box-shadow:0 2px 8px rgba(52,71,58,.08)}
+.outils button[aria-pressed=true]{background:var(--goldink);color:#fff;border-color:var(--goldink)}
+.outils .sep{flex:1}
+.teinte{display:flex;gap:6px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font:600 12.5px Inter}
+.teinte button{width:24px;height:24px;padding:0;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.teinte button[aria-pressed=true]{box-shadow:0 0 0 2px var(--goldink)}
+.aide{position:absolute;top:12px;right:12px;font:600 12px Inter;color:var(--soft);background:rgba(255,255,255,.85);border-radius:99px;padding:5px 11px;transition:opacity .6s}
+.charge{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft);font-weight:600}
+.panneau{background:var(--card);border-radius:18px;padding:20px 20px 18px;position:sticky;top:14px}
+.etiq{display:inline-block;font:600 12px/1 Inter;letter-spacing:.08em;color:var(--goldink);background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px 10px}
+.panneau h2{font:800 25px/1.1 Archivo,sans-serif;text-transform:uppercase;margin:10px 0 6px}
+.panneau p{margin:0 0 14px;color:var(--soft)}
+.photo{margin:0;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.photo img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;margin:0 auto;transition:opacity .5s}
+.photo figcaption{font-size:13px;color:var(--soft);padding:7px 12px}
+.photo .chantier{font:700 11px Archivo;letter-spacing:.1em;text-transform:uppercase;color:var(--goldink);display:block}
+.pts{display:flex;gap:5px;margin:14px 0 0}
+.pts i{flex:1;height:5px;border-radius:3px;background:#fff;transition:background .4s}
+.pts i.on{background:var(--gold)}
+.liste{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:4px}
+.liste li{display:flex;gap:9px;align-items:center;font-size:14px;color:var(--soft);cursor:pointer;padding:3px 6px;border-radius:8px}
+.liste li b{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#fff;border:1px solid var(--line);font:700 11px Archivo;color:var(--goldink);flex:none}
+.liste li.act{background:#fff;color:var(--ink);font-weight:600}
+.liste li.act b{background:var(--goldink);color:#fff;border-color:var(--goldink)}
+@media (max-width:860px){.outils{left:8px;right:8px;bottom:8px;gap:6px}.outils button{font-size:12.5px;padding:6px 11px}.teinte{padding:3px 5px 3px 10px;font-size:12px}.teinte button{width:20px;height:20px}.rep b{width:21px;height:21px;font-size:11px}.coupe{grid-template-columns:1fr}.scene{aspect-ratio:1/1}.panneau{position:static}.rep span{font-size:11.5px}}
+.embed .note,.embed .tete{display:none}.embed .coupe{margin:0 auto;padding:0}.embed body,body.embed{background:transparent}
+@media (prefers-reduced-motion:reduce){.rep,.photo img{transition:none}}
+</style>
+<script>if(/[?&]embed=1/.test(location.search)){document.documentElement.classList.add('embed');
+addEventListener('DOMContentLoaded',function(){document.body.classList.add('embed');var f=function(){parent.postMessage({coupe3d:document.documentElement.scrollHeight},'*')};new ResizeObserver(f).observe(document.body);f()})}</script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<div class="note">Aperçu pour validation : nouvelle coupe 3D de la page Étanchéité, matériaux réels scannés (Poly Haven, libres de droits). Rien n'est encore sur le site.</div>
+<header class="tete">
+<p class="sur">Comment on refait votre toit</p>
+<h1>Une toiture-terrasse, couche par couche</h1>
+<p class="lead">De la dalle à la couvertine, voici le complexe d'étanchéité bitumineux que nous posons en réfection et en neuf. Faites tourner la maquette avec le doigt, et comparez chaque couche avec nos photos de chantier.</p>
+</header>
+
+<section class="coupe">
+<div class="gauche">
+<div class="scene" id="scene">
+<div class="charge" id="charge">Préparation de la maquette…</div>
+<svg id="traits"></svg>
+<div id="reperes"></div>
+<div class="aide" id="aide">↻ Faites tourner avec le doigt</div>
+<div class="outils">
+<button type="button" id="bRejouer">↺ Rejouer</button>
+<button type="button" id="bEclate" aria-pressed="false">Vue éclatée</button>
+<span class="sep"></span>
+<div class="teinte" role="group" aria-label="Teinte de l'autoprotection">Finition
+<button type="button" data-t="gris" aria-pressed="true" title="Gris-vert" style="background:#6f7b73"></button>
+<button type="button" data-t="rouge" aria-pressed="false" title="Rouge" style="background:#96482f"></button>
+</div>
+</div>
+</div>
+
+<ol class="legende" id="legende" aria-label="Les couches"></ol>
+</div>
+<aside class="panneau" aria-live="polite">
+<span class="etiq" id="pNum">1 / 7</span>
+<h2 id="pTitre">La dalle béton</h2>
+<p id="pTexte"></p>
+<figure class="photo"><img id="pImg" src="../photos/curage-isolant-humide.jpg" alt=""><figcaption><span class="chantier">Sur nos chantiers</span><span id="pLeg"></span></figcaption></figure>
+<div class="pts" id="pts"></div>
+<ol class="liste" id="liste"></ol>
+</aside>
+</section>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from './lib/OrbitControls.js';
+import { RGBELoader } from './lib/RGBELoader.js';
+
+const ETAPES = [
+ {t:"La dalle béton", c:"Dalle béton", p:"Le support porteur, avec sa pente vers les évacuations. En réfection, on dépose tout jusqu'à elle avant de reconstruire.", img:"curage-isolant-humide.jpg", leg:"Réfection : dépose de l'ancien complexe et de l'isolant gorgé d'eau"},
+ {t:"Le pare-vapeur", c:"Pare-vapeur", p:"Feuille de bitume déroulée et soudée sur la dalle, remontée en équerre en pied d'acrotère : elle empêche la vapeur qui monte du logement de mouiller l'isolant.", img:"soudure-chalumeau.jpg", leg:"Rénovation : pose du pare-vapeur après dépose de l'ancienne étanchéité"},
+ {t:"L'isolant", c:"Isolant", p:"Panneaux posés jointifs, joints décalés. C'est la couche qui prend l'eau sur les vieilles toitures : on la remplace dès qu'elle est humide.", img:"pose-membrane-isolant.jpg", leg:"Isolant neuf, début du déroulage de la première couche"},
+ {t:"Première couche", c:"1re couche SBS", p:"Bitume élastomère SBS déroulé et soudé au chalumeau, lés recouverts et soudés sur toute leur longueur.", img:"soudure-chalumeau-sbs.jpg", leg:"Soudure au chalumeau de la première couche SBS"},
+ {t:"Deuxième couche autoprotégée", c:"2e couche autoprotégée", p:"Soudée en plein, joints décalés par rapport à la première. Les paillettes minérales en surface la protègent du soleil.", img:"bicouche-autoprotege-rouge.jpg", leg:"Bicouche autoprotégé terminé"},
+ {t:"Les relevés", c:"Relevés", p:"L'étanchéité remonte sur l'acrotère, en deux couches soudées, pour que l'eau ne passe jamais par le bord.", img:"releves-acrotere-soudes.jpg", leg:"Relevés soudés le long de l'acrotère"},
+ {t:"Solin et couvertine", c:"Solin et couvertine", p:"Un solin aluminium ferme le haut du relevé, une couvertine coiffe l'acrotère et renvoie l'eau de pluie vers la toiture.", img:"couvertine-aluminium.jpg", leg:"Couvertine aluminium en tête d'acrotère"}
+];
+
+// ---------- interface ----------
+const $ = id => document.getElementById(id);
+const pts = $('pts'), liste = $('liste');
+ETAPES.forEach((e,i)=>{ pts.append(document.createElement('i'));
+  const li=document.createElement('li'); li.innerHTML='<b>'+(i+1)+'</b>'+e.t; li.onclick=()=>allerA(i); liste.append(li); });
+function panneau(i){
+  const e=ETAPES[i];
+  $('pNum').textContent=(i+1)+' / '+ETAPES.length; $('pTitre').textContent=e.t; $('pTexte').textContent=e.p;
+  const img=$('pImg');
+  if(!img.src.endsWith(e.img)){ img.style.opacity=0; setTimeout(()=>{img.onload=()=>img.style.opacity=1; img.src='../photos/'+e.img; img.alt=e.leg;},250); }
+  $('pLeg').textContent=e.leg;
+  [...pts.children].forEach((p,k)=>p.classList.toggle('on',k<=i));
+  [...liste.children].forEach((l,k)=>l.classList.toggle('act',k===i));
+  reperes.forEach((r,k)=>{ r.el.classList.toggle('act',k===i); r.li.classList.toggle('act',k===i); });
+}
+
+// ---------- rendu ----------
+const zone=$('scene');
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.95;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled=true;
+zone.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const pmrem=new THREE.PMREMGenerator(renderer);
+new RGBELoader().load('sky.hdr',hdr=>{ scene.environment=pmrem.fromEquirectangular(hdr).texture; hdr.dispose(); });
+scene.environmentIntensity=0.9;
+const camera=new THREE.PerspectiveCamera(32,1,0.1,100);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.enableZoom=false; controls.enablePan=false;
+controls.minPolarAngle=0.3; controls.maxPolarAngle=1.35;
+const CIBLE=new THREE.Vector3(2.2,0.1,0); controls.target.copy(CIBLE);
+
+const soleil=new THREE.DirectionalLight(0xfff1dc,2.2);
+soleil.position.set(-3.5,7,5.5); soleil.castShadow=true;
+soleil.shadow.mapSize.set(2048,2048); Object.assign(soleil.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:22});
+soleil.shadow.bias=-0.0003; soleil.shadow.normalBias=0.015;
+scene.add(soleil); soleil.target.position.copy(CIBLE); scene.add(soleil.target);
+scene.add(new THREE.HemisphereLight(0xeef4ff,0xc9cfc0,0.35));
+const sol=new THREE.Mesh(new THREE.PlaneGeometry(40,40),new THREE.ShadowMaterial({opacity:0.18}));
+sol.rotation.x=-Math.PI/2; sol.position.y=-0.235; sol.receiveShadow=true; scene.add(sol);
+
+// ---------- matériaux réels (Poly Haven, CC0) ----------
+const loader=new THREE.TextureLoader();
+const T={};
+function tex(n,srgb=true){ if(T[n]) return T[n]; const t=loader.load('tex/'+n+'.jpg'); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.anisotropy=renderer.capabilities.getMaxAnisotropy(); if(srgb)t.colorSpace=THREE.SRGBColorSpace; return T[n]=t; }
+function mat(n,o={}){ return new THREE.MeshStandardMaterial({map:tex(o.map||n),normalMap:tex((o.nrm||n)+'_n',false),roughnessMap:tex((o.nrm||n)+'_r',false),
+  roughness:o.r??1,metalness:o.m??0,normalScale:new THREE.Vector2(o.ns??1,o.ns??1),color:o.col??0xffffff,envMapIntensity:o.e??1}); }
+const M={
+ beton:mat('beton',{ns:1.2}),
+ pv:mat('bitume',{col:0xb8b8b8,ns:0.8}),
+ iso:mat('isolant',{ns:1.1,col:0xf4f1ea}),
+ c1:mat('bitume',{ns:0.7,r:0.85}),
+ c2g:mat('c2_gris',{nrm:'granules',ns:1.6}),
+ c2r:mat('c2_rouge',{nrm:'granules',ns:1.6}),
+ alu:mat('alu',{m:1,r:0.55,ns:0.3,e:1.3,col:0xe8ebee}),
+ laque:mat('laque',{m:0.35,r:0.7,ns:0.2,col:0xf2f2f0}),
+ chant:new THREE.MeshStandardMaterial({color:0x1e1e20,roughness:0.75}),
+ carton:new THREE.MeshStandardMaterial({color:0xa98a5f,roughness:0.9})
+};
+let c2=M.c2g;
+
+// boîte aux UV à l'échelle réelle (texture jamais étirée)
+function boite(w,h,d,mats,ech=1){
+  const g=new THREE.BoxGeometry(w,h,d); const uv=g.attributes.uv;
+  const tl=[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]];
+  for(let f=0;f<6;f++) for(let k=0;k<4;k++){ const i=f*4+k; uv.setXY(i,uv.getX(i)*tl[f][0]/ech,uv.getY(i)*tl[f][1]/ech); }
+  const m=new THREE.Mesh(g,mats); m.castShadow=true; m.receiveShadow=true; return m;
+}
+const B=(x0,x1,y0,y1,z0,z1,mats,ech)=>{ const m=boite(x1-x0,y1-y0,z1-z0,mats,ech); m.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); return m; };
+const feuille=(d)=>[M.chant,M.chant,d,M.chant,M.chant,M.chant];
+// une copie du matériau par feuille, pour la découper pendant le déroulage
+const C2L=[], RL2=[];
+function decoupe(mats,plan){ return mats.map(m=>{ const c=m.clone(); c.clippingPlanes=[plan]; c.clipShadows=true; if(m===M.c2g) C2L.push(c); return c; }); }
+
+// ---------- dimensions ----------
+const L=4.4, D=2.8, zB=-D/2, zA=zB+0.22, zF=D/2;
+const hAc=0.8, ePV=0.016, eIso=0.15, eC1=0.026, eC2=0.032;
+const yPV=ePV, yIso=yPV+eIso, yC1=yIso+eC1, yC2=yC1+eC2;
+const xs=[0,0.55,1.2,1.95,2.7];   // retraits en escalier : on voit chaque couche
+const LE=0.95, REC=0.08;            // largeur d'un lé, recouvrement
+
+const couches=[]; // {g, anims:[fn(t)], fin, ancre, ecl}
+function couche(i,ancre,ecl){ const g=new THREE.Group(); scene.add(g); g.visible=false; couches[i]={g,anims:[],ancre:new THREE.Vector3(...ancre),ecl}; return couches[i]; }
+const eOut=t=>1-Math.pow(1-t,3), eInOut=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a)));
+
+// bout de rouleau : spirale + mandrin carton
+function bout(){ const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d');
+  x.fillStyle='#1c1c1e'; x.beginPath(); x.arc(128,128,128,0,7); x.fill();
+  for(let r=124;r>40;r-=7){ x.strokeStyle=r%14?'#2e2e31':'#3a3a3e'; x.lineWidth=2.2; x.beginPath(); x.arc(128,128,r,0,7); x.stroke(); }
+  x.fillStyle='#a98a5f'; x.beginPath(); x.arc(128,128,40,0,7); x.fill(); x.fillStyle='#e9e4da'; x.beginPath(); x.arc(128,128,30,0,7); x.fill();
+  const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; return new THREE.MeshStandardMaterial({map:t,roughness:0.8}); }
+const BOUT=bout();
+function rouleau(larg,r,face){ const g=new THREE.CylinderGeometry(r,r,larg,48,1); g.rotateX(Math.PI/2);
+  const uv=g.attributes.uv; for(let i=0;i<uv.count;i++) uv.setXY(i,uv.getX(i)*2*Math.PI*r/0.6,uv.getY(i)*larg/0.6);
+  const m=new THREE.Mesh(g,[face,BOUT,BOUT]); m.castShadow=true; if(face===M.c2g) RL2.push(m); return m; }
+
+// lé déroulé par un rouleau qui avance en x ; la feuille apparaît sous le rouleau
+function lesDeroules(C,x0,y0,e,z0,z1,matDessus,ech,r0,t0,t1){
+  const n=Math.ceil((z1-z0-REC)/(LE-REC)); const dur=(t1-t0)/n;
+  for(let k=0;k<n;k++){
+    const za=Math.max(z0,z1-LE-k*(LE-REC)), zb=z1-k*(LE-REC), dy=(k%2)*0.0015; // lés recouverts
+    const plan=new THREE.Plane(new THREE.Vector3(-1,0,0),x0);
+    const f=B(x0,L,y0+dy,y0+e+dy,za,zb,decoupe(feuille(matDessus),plan),ech); C.g.add(f);
+    const rl=rouleau(zb-za-0.01,r0,matDessus); rl.position.set(x0,y0+e+r0,(za+zb)/2); C.g.add(rl);
+    const a=t0+k*dur, b=a+dur*0.92;
+    C.anims.push(t=>{ const p=eInOut(seg(t,a,b)); const x=x0+(L-x0)*p; plan.constant=x;
+      const r=r0*(1-0.55*p); rl.scale.set(r/r0,r/r0,1); rl.position.set(x,y0+e+r+dy,(za+zb)/2);
+      rl.rotation.z=-(x-x0)/((r0+r)/2); rl.visible=t>=a&&p<1; f.visible=t>=a; });
+  }
+}
+
+// 1 · dalle + acrotère
+{ const C=couche(0,[0.35,-0.1,zF],0);
+  const dalle=B(0,L,-0.23,0,zB,zF,M.beton,1.6), acro=B(0,L,0,hAc,zB,zA,M.beton,1.6);
+  C.g.add(dalle,acro);
+  C.anims.push(t=>{ const p=eOut(seg(t,0,0.8)); C.g.position.y=(1-p)*0.9; }); }
+// 2 · pare-vapeur déroulé + équerre
+{ const C=couche(1,[xs[1]+0.35,yPV,zF-0.25],0.3);
+  lesDeroules(C,xs[1],0,ePV,zA,zF,M.pv,1.2,0.085,0,0.82);
+  const plan=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
+  const eq=B(xs[1],L,0,0.2,zA,zA+0.012,decoupe([M.chant,M.chant,M.chant,M.chant,M.pv,M.chant],plan),1.2); C.g.add(eq);
+  C.anims.push(t=>{ plan.constant=0.2*eOut(seg(t,0.8,1)); eq.visible=t>0.8; }); }
+// 3 · isolant : panneaux posés un à un, joints décalés
+{ const C=couche(2,[xs[2]+0.4,yIso,zF-0.3],0.62); const pw=1.2, pd=1.0, pan=[];
+  for(let x=xs[2],r=0;x<L-0.001;x+=pw,r++){ const dz=(r%2)?0.5:0;
+    for(let z=zA+0.012-dz;z<zF-0.001;z+=pd){ const z0=Math.max(zA+0.012,z), z1=Math.min(zF,z+pd); if(z1-z0<0.06) continue;
+      const m=B(x+0.002,Math.min(L,x+pw)-0.002,yPV,yIso,z0+0.002,z1-0.002,M.iso,0.9); C.g.add(m); pan.push(m); } }
+  pan.forEach((m,k)=>{ const y=m.position.y, a=k/pan.length*0.8, b=a+0.22;
+    C.anims.push(t=>{ const p=eOut(seg(t,a,b)); m.position.y=y+(1-p)*0.7; m.visible=t>=a; }); }); }
+// 4 · première couche SBS déroulée
+{ const C=couche(3,[xs[3]+0.35,yC1,zF-0.3],0.98); lesDeroules(C,xs[3],yIso,eC1,zA+0.03,zF,M.c1,1.2,0.1,0,1); }
+// 5 · deuxième couche autoprotégée déroulée, joints décalés
+{ const C=couche(4,[xs[4]+0.4,yC2,zF-0.35],1.36);
+  lesDeroules(C,xs[4],yC1,eC2,zA+0.055,zF-0.45,M.c2g,0.8,0.11,0,0.78);
+  // dernier demi-lé côté façade (joints décalés par rapport à la 1re couche)
+  lesDeroules(C,xs[4],yC1+0.0008,eC2,zF-0.5,zF,M.c2g,0.8,0.11,0.78,1);}
+// 6 · relevés : deux couches qui montent le long de l'acrotère
+const hRel=0.58;
+{ const C=couche(5,[xs[4]+0.3,hRel-0.08,zA+0.055],1.36);
+  const p1=new THREE.Plane(new THREE.Vector3(0,-1,0),yPV), p2=new THREE.Plane(new THREE.Vector3(0,-1,0),yC1);
+  const r1=B(xs[3],L,yPV,hRel,zA+0.012,zA+0.03,decoupe([M.chant,M.chant,M.chant,M.chant,M.c1,M.chant],p1),1.2);
+  const r2=B(xs[4],L,yC1-0.01,hRel-0.012,zA+0.03,zA+0.055,decoupe([M.chant,M.chant,M.chant,M.chant,M.c2g,M.chant],p2),0.8);
+  C.g.add(r1,r2);
+  C.anims.push(t=>{ p1.constant=yPV+(hRel-yPV)*eInOut(seg(t,0,0.55)); p2.constant=yC1+(hRel-yC1)*eInOut(seg(t,0.4,1)); r2.visible=t>0.4; }); }
+// 7 · solin alu puis couvertine
+{ const C=couche(6,[3.6,hAc+0.06,(zB+zA)/2],1.5);
+  const s1=B(xs[4]-0.02,L,hRel-0.07,hRel+0.07,zA+0.055,zA+0.064,M.alu,0.8), s2=B(xs[4]-0.02,L,hRel+0.07,hRel+0.078,zA,zA+0.064,M.alu,0.8);
+  const so=new THREE.Group(); so.add(s1,s2); C.g.add(so);
+  const xC=3.2, e=0.012, cv=new THREE.Group();
+  cv.add(B(xC,L,hAc+0.03,hAc+0.03+e,zB-0.05,zA+0.05,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zA+0.05,zA+0.05+e,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zB-0.05-e,zB-0.05,M.laque,1));
+  C.g.add(cv);
+  C.anims.push(t=>{ const a=eOut(seg(t,0,0.45)), b=eOut(seg(t,0.45,1)); so.position.set(0,(1-a)*0.5,0); so.visible=t>0;
+    cv.position.set(0,(1-b)*0.8,0); cv.visible=t>0.45; }); }
+
+function teinte(m){ C2L.forEach(mm=>{ mm.map=m.map; mm.needsUpdate=true; }); RL2.forEach(o=>o.material[0]=m); }
+
+// ---------- repères ----------
+const reperes=ETAPES.map((e,i)=>{ const el=document.createElement('div'); el.className='rep'; el.innerHTML='<b>'+(i+1)+'</b><span>'+e.c+'</span>'; $('reperes').append(el);
+  const li=document.createElement('li'); li.innerHTML='<b>'+(i+1)+'</b>'+e.c; li.onclick=()=>allerA(i); $('legende').append(li); return {el,li,vis:false}; });
+const svg=$('traits'), NS='http://www.w3.org/2000/svg';
+const lignes=reperes.map(()=>{ const l=document.createElementNS(NS,'line'); l.setAttribute('stroke','#3D6A35'); l.setAttribute('stroke-width','1.4');
+  const c=document.createElementNS(NS,'circle'); c.setAttribute('r','3.5'); c.setAttribute('fill','#3D6A35'); [l,c].forEach(x=>{x.style.opacity=0;x.style.transition='opacity .5s'}); svg.append(l,c); return {l,c}; });
+const OFFS=[[-80,46],[-100,-6],[-105,-46],[-95,-86],[-70,-120],[95,-75],[110,-25]];
+
+// ---------- déroulé ----------
+const DUREES=[1100,2000,2000,2300,2500,1500,1500], PAUSE=500;
+let etape=-1, t0=0, fini=false, eclat=0, eclatCible=0, interagi=false;
+function poser(i,t){ const C=couches[i]; C.g.visible=true; C.anims.forEach(f=>f(t)); }
+function allerA(i){ etape=i; fini=true; couches.forEach((C,k)=>{ C.g.visible=k<=i; if(k<=i) poser(k,1); });
+  reperes.forEach((r,k)=>r.vis=k<=i); panneau(i); }
+function rejouer(){ couches.forEach(C=>C.g.visible=false); reperes.forEach(r=>r.vis=false); etape=-1; fini=false; t0=performance.now()-DUREES[0]-PAUSE; }
+$('bRejouer').onclick=()=>{ eclatCible=0; $('bEclate').setAttribute('aria-pressed','false'); rejouer(); };
+$('bEclate').onclick=e=>{ const on=e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); eclatCible=on?1:0; if(on&&!fini) allerA(ETAPES.length-1); };
+document.querySelectorAll('.teinte button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.teinte button').forEach(x=>x.setAttribute('aria-pressed',x===b)); teinte(b.dataset.t==='rouge'?M.c2r:M.c2g); });
+controls.addEventListener('start',()=>{ interagi=true; $('aide').style.opacity=0; });
+
+function taille(){ const w=zone.clientWidth,h=zone.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
+  const port=w/h<1.1; camera.fov=port?37:31; camera.updateProjectionMatrix();
+  if(!interagi) camera.position.set(port?-2.4:-3.0, port?4.2:3.5, port?6.8:6.3); }
+new ResizeObserver(taille).observe(zone);
+
+const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const v=new THREE.Vector3(); let base=null; const tDeb=performance.now();
+function boucle(now){
+  requestAnimationFrame(boucle);
+  if(!fini && etape<ETAPES.length){
+    const d=etape<0?0:DUREES[etape]+PAUSE;
+    if(etape<0 || now-t0>d){ if(etape<ETAPES.length-1){ etape++; t0=now; couches[etape].g.visible=true; reperes[etape].vis=true; panneau(etape); } else fini=true; }
+    if(etape>=0) poser(etape,Math.min(1,(now-t0)/DUREES[etape]));
+  }
+  eclat+=(eclatCible-eclat)*0.06;
+  couches.forEach((C,k)=>{ if(k>0) C.g.position.y=C.ecl*eclat*0.5; });
+  if(!interagi && !reduit){ const r=Math.hypot(camera.position.x-CIBLE.x,camera.position.z-CIBLE.z); if(base===null) base=Math.atan2(camera.position.z-CIBLE.z,camera.position.x-CIBLE.x);
+    const a=base+Math.sin((now-tDeb)/5600)*0.17; camera.position.x=CIBLE.x+r*Math.cos(a); camera.position.z=CIBLE.z+r*Math.sin(a); }
+  controls.target.set(CIBLE.x,CIBLE.y+eclat*0.4,CIBLE.z);
+  controls.update(); renderer.render(scene,camera);
+  const W=zone.clientWidth,H=zone.clientHeight, k7=W<560?0.65:1;
+  const pos=[];
+  couches.forEach((C,k)=>{ v.copy(C.ancre); v.y+=C.g.position.y; v.project(camera);
+    const x=(v.x*.5+.5)*W, y=(-v.y*.5+.5)*H, o=OFFS[k];
+    pos[k]={x,y,lx:Math.max(64,Math.min(W-90,x+o[0]*k7)),ly:y+o[1]*k7}; });
+  const gap=W<560?27:31, vis=couches.map((C,k)=>reperes[k].vis&&C.g.visible&&(k!==etape||fini||now-t0>DUREES[k]*0.7));
+  const ord=pos.map((p,k)=>k).filter(k=>vis[k]).sort((a,b)=>pos[a].ly-pos[b].ly);
+  let prev=-1e9; ord.forEach(k=>{ pos[k].ly=Math.max(pos[k].ly,prev+gap,18); prev=pos[k].ly; });
+  const bas=H-(W<560?96:62); if(ord.length&&prev>bas){ const d=prev-bas; ord.forEach(k=>pos[k].ly-=d); }
+  couches.forEach((C,k)=>{ const r=reperes[k], L2=lignes[k], P=pos[k]; const x=P.x,y=P.y,lx=P.lx,ly=P.ly;
+    r.el.style.left=x+'px'; r.el.style.top=y+'px'; r.el.classList.toggle('vis',vis[k]); r.li.classList.toggle('vis',vis[k]);
+    L2.l.setAttribute('x1',x);L2.l.setAttribute('y1',y);L2.l.setAttribute('x2',lx);L2.l.setAttribute('y2',ly);
+    L2.c.setAttribute('cx',x);L2.c.setAttribute('cy',y); L2.l.style.opacity=L2.c.style.opacity=0; });
+}
+THREE.DefaultLoadingManager.onLoad=()=>{ const c=$('charge'); if(c) c.remove(); };
+setTimeout(()=>{ $('aide').style.opacity=0; },7000);
+taille();
+if(reduit) allerA(ETAPES.length-1);
+else { const io=new IntersectionObserver(es=>{ if(es[0].isIntersecting){ rejouer(); io.disconnect(); } },{threshold:0.3}); io.observe(zone); }
+requestAnimationFrame(boucle);
+</script>
+</body>
+</html>
