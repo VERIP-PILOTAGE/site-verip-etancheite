@@ -136,7 +136,7 @@ if(MODELE===2){
 if(MODELE===3){
   Object.assign(ETAPES[5],{t:"Deuxième couche SBS", c:"2e couche SBS", p:"Soudée en plein, joints décalés par rapport à la première. Sous les dalles, elle reste lisse : ce sont les dalles qui la protègent du soleil.", img:"", leg:""});
   Object.assign(ETAPES[6],{t:"Les relevés", c:"Relevés", p:"L'étanchéité remonte sur l'acrotère en deux couches soudées de bitume noir (flashing). Les relevés s'arrêtent au niveau fini des dalles, sans le dépasser.", img:"", leg:""});
-  ETAPES.push({t:"Les dalles en grès cérame sur plots", c:"Dalles grès cérame sur plots", p:"Les dalles en grès cérame beige sont posées sur des plots réglables, sans toucher l'étanchéité : l'eau passe dessous et rejoint l'EP. Ici, une dalle est laissée de côté pour montrer l'EP.", img:"", leg:""});
+  ETAPES.push({t:"Les dalles en grès cérame sur plots", c:"Dalles grès cérame sur plots", p:"Les dalles en grès cérame beige sont posées sur des plots réglables, sans toucher l'étanchéité : l'eau passe dessous et rejoint l'EP, qui reste sous les dalles.", img:"", leg:""});
 }
 
 // ---------- interface ----------
@@ -385,7 +385,6 @@ if(MODELE===3){ const C=couche(10,[3.3,hFin,zF-0.3],1.7);
   for(let px=x0;px<=L+0.001;px+=T) for(let pz=z0;pz<=zF+0.001;pz+=T) plot(Math.min(px,L-0.06),Math.min(pz,zF-0.06));
   for(let px=x0;px<L-0.01;px+=T) for(let pz=z0;pz<zF-0.01;pz+=T){
     const a=px+j/2, b=Math.min(L,px+T-j/2), c=pz+j/2, d=Math.min(zF,pz+T-j/2);
-    if(xe>a&&xe<b&&ze>c&&ze<d) continue;
     const m=B(a,b,hFin-eD,hFin,c,d,[mD,mD,mD,mD,mD,mD],0.6); C.g.add(m); dalles.push(m); }
   plots.forEach((g,k)=>{ const a=k/plots.length*0.35; C.anims.push(t=>{ const p=eOut(seg(t,a,a+0.12)); g.scale.y=Math.max(0.001,p); g.visible=t>=a; }); });
   dalles.forEach((m,k)=>{ const y=m.position.y, a=0.4+k/dalles.length*0.45, b=a+0.15;
