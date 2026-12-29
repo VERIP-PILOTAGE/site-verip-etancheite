@@ -118,10 +118,11 @@ const ETAPES = [
  {t:"Le pare-vapeur", c:"Pare-vapeur", p:"Feuille de bitume déroulée et soudée sur la dalle, remontée en équerre en pied d'acrotère : elle empêche la vapeur qui monte du logement de mouiller l'isolant.", img:"soudure-chalumeau.jpg", leg:"Rénovation : pose du pare-vapeur après dépose de l'ancienne étanchéité"},
  {t:"L'isolant", c:"Isolant", p:"Panneaux posés jointifs, joints décalés. C'est la couche qui prend l'eau sur les vieilles toitures : on la remplace dès qu'elle est humide.", img:"pose-membrane-isolant.jpg", leg:"Isolant neuf, début du déroulage de la première couche"},
  {t:"Première couche", c:"1re couche SBS", p:"Bitume élastomère SBS déroulé et soudé au chalumeau, lés recouverts et soudés sur toute leur longueur.", img:"soudure-chalumeau-sbs.jpg", leg:"Soudure au chalumeau de la première couche SBS"},
- {t:"Deuxième couche autoprotégée", c:"2e couche autoprotégée et EP", p:"Soudée en plein, joints décalés par rapport à la première. Les paillettes minérales en surface la protègent du soleil. L'EP verticale est posée dans un décaissement de 3 cm sous la surface de cette dernière couche, avec son dispositif de rétention d'eau.", img:"bicouche-autoprotege-rouge.jpg", leg:"Bicouche autoprotégé terminé"},
+ {t:"Deuxième couche autoprotégée", c:"2e couche autoprotégée", p:"Soudée en plein, joints décalés par rapport à la première. Les paillettes minérales en surface la protègent du soleil.", img:"bicouche-autoprotege-rouge.jpg", leg:"Bicouche autoprotégé terminé"},
  {t:"Relevés et solins", c:"Relevés et solins", p:"L'étanchéité remonte sur l'acrotère en deux couches soudées, puis un solin aluminium ferme le haut du relevé pour que l'eau ne passe jamais derrière.", img:"releves-solins.jpg", leg:"Relevés autoprotégés aluminium et solin en tête, le long de l'acrotère"},
  {t:"Les couvertines", c:"Couvertines", p:"Une couvertine aluminium coiffe l'acrotère et renvoie l'eau de pluie vers la toiture.", img:"couvertine-aluminium.jpg", leg:"Couvertine aluminium en tête d'acrotère"},
- {t:"Le garde-corps", c:"Garde-corps", p:"Le garde-corps aluminium se fixe sur la face intérieure de l'acrotère, au-dessus des relevés, pour sécuriser les accès en toiture.", img:"releves-garde-corps-ep.jpg", leg:"Relevés, garde-corps fixé sur l'acrotère et EP avec son dispositif de rétention d'eau"}
+ {t:"Le garde-corps", c:"Garde-corps", p:"Le garde-corps aluminium se fixe sur la face intérieure de l'acrotère, au-dessus des relevés, pour sécuriser les accès en toiture.", img:"releves-garde-corps-ep.jpg", leg:"Relevés, garde-corps fixé sur l'acrotère et EP avec son dispositif de rétention d'eau"},
+ {t:"L'EP et sa crapaudine", c:"EP verticale et crapaudine", p:"L'eau pluviale part par une EP verticale posée dans un décaissement de 3 cm sous la surface de la dernière couche. Une crapaudine coiffe l'entrée de la descente : elle retient les feuilles et les gravillons pour qu'elle ne se bouche pas.", img:"", leg:""}
 ];
 
 // ---------- interface ----------
@@ -134,8 +135,8 @@ addEventListener('resize',ajuste); $('pImg').addEventListener('load',ajuste);
 function panneau(i){
   const e=ETAPES[i];
   $('pNum').textContent=(i+1)+' / '+ETAPES.length; $('pTitre').textContent=e.t; $('pTexte').textContent=e.p;
-  const img=$('pImg');
-  if(!img.src.endsWith(e.img)){ img.style.opacity=0; setTimeout(()=>{img.onload=()=>{ ajuste(); img.style.opacity=1; }; img.src='../photos/'+e.img; img.alt=e.leg;},250); }
+  const img=$('pImg'); img.closest('figure').hidden=!e.img;
+  if(e.img && !img.src.endsWith(e.img)){ img.style.opacity=0; setTimeout(()=>{img.onload=()=>{ ajuste(); img.style.opacity=1; }; img.src='../photos/'+e.img; img.alt=e.leg;},250); }
   $('pLeg').textContent=e.leg;
   [...pts.children].forEach((p,k)=>p.classList.toggle('on',k<=i));
   [...liste.children].forEach((l,k)=>l.classList.toggle('act',k===i));
@@ -266,21 +267,7 @@ function lesDeroules(C,x0,y0,e,z0,z1,matDessus,ech,r0,t0,t1){
   lesDeroules(C,xs[4],yC1,eC2,zA+0.055,zF-0.45,M.c2g,0.8,0.11,0,0.78);
   // dernier demi-lé côté façade (joints décalés par rapport à la 1re couche)
   lesDeroules(C,xs[4],yC1+0.0008,eC2,zF-0.5,zF,M.c2g,0.8,0.11,0.78,1);}
-// 5 bis · EP verticale dans un décaissement de 3 cm sous la surface de la 2e couche (fin de l'étape 5)
 const hRel=0.58;
-{ const C=couches[4];
-  const xe=3.75, ze=zA+0.42, he=0.2, ye=yC2-0.03;
-  window.__trou=[new THREE.Plane(new THREE.Vector3(-1,0,0),xe-he), new THREE.Plane(new THREE.Vector3(1,0,0),-(xe+he)), new THREE.Plane(new THREE.Vector3(0,0,-1),ze-he), new THREE.Plane(new THREE.Vector3(0,0,1),-(ze+he))];
-  const cuv=new THREE.Group(), platine=new THREE.MeshStandardMaterial({color:0x8d949a,metalness:0.6,roughness:0.45}), paroi=M.c2g.clone(); C2L.push(paroi);
-  cuv.add(B(xe-he,xe+he,ye-0.004,ye,ze-he,ze+he,platine,1));
-  [[xe-he,xe-he+0.006,ze-he,ze+he],[xe+he-0.006,xe+he,ze-he,ze+he],[xe-he,xe+he,ze-he,ze-he+0.006],[xe-he,xe+he,ze+he-0.006,ze+he]].forEach(r=>cuv.add(B(r[0],r[1],ye,yC2,r[2],r[3],paroi,0.5)));
-  const pvc=new THREE.MeshStandardMaterial({color:0x9aa0a4,roughness:0.5});
-  const bouche=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.006,32),new THREE.MeshStandardMaterial({color:0x111111,roughness:0.9})); bouche.position.set(xe,ye+0.002,ze); cuv.add(bouche);
-  const reg=new THREE.Mesh(new THREE.CylinderGeometry(0.045,0.045,0.16,32,1,true),pvc); reg.position.set(xe,ye+0.08,ze); reg.castShadow=true; cuv.add(reg);
-  const bague=new THREE.Mesh(new THREE.TorusGeometry(0.045,0.006,10,32),pvc); bague.rotation.x=Math.PI/2; bague.position.set(xe,ye+0.16,ze); cuv.add(bague);
-  const desc=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.42,24),pvc); desc.position.set(xe,ye-0.21,ze); cuv.add(desc);
-  C.g.add(cuv); C.cuv=cuv;
-  C.anims.push(t=>{ cuv.visible=t>=0.995; }); }
 // 6 · relevés (deux couches) et solin en tête
 { const C=couche(5,[xs[4]+0.3,hRel-0.06,zA+0.055],1.36);
   const p1=new THREE.Plane(new THREE.Vector3(0,-1,0),yPV), p2=new THREE.Plane(new THREE.Vector3(0,-1,0),yC1);
@@ -305,6 +292,25 @@ const hRel=0.58;
   gc.add(tube(2.85,L,yH), tube(2.85,L,yM)); C.g.add(gc);
   C.anims.push(t=>{ const g=eOut(seg(t,0,1)); gc.position.y=(1-g)*0.9; gc.visible=t>0; }); }
 
+// 9 · EP verticale dans un décaissement de 3 cm sous la surface de la dernière couche, avec sa crapaudine
+{ const C=couche(8,[4.1,yC2,zA+0.75],1.36);
+  const xe=3.75, ze=zA+0.42, he=0.2, ye=yC2-0.03;
+  window.__trou=[new THREE.Plane(new THREE.Vector3(-1,0,0),xe-he), new THREE.Plane(new THREE.Vector3(1,0,0),-(xe+he)), new THREE.Plane(new THREE.Vector3(0,0,-1),ze-he), new THREE.Plane(new THREE.Vector3(0,0,1),-(ze+he))];
+  const cuv=new THREE.Group(), platine=new THREE.MeshStandardMaterial({color:0x8d949a,metalness:0.6,roughness:0.45}), paroi=M.c2g.clone(); C2L.push(paroi);
+  cuv.add(B(xe-he,xe+he,ye-0.004,ye,ze-he,ze+he,platine,1));
+  [[xe-he,xe-he+0.006,ze-he,ze+he],[xe+he-0.006,xe+he,ze-he,ze+he],[xe-he,xe+he,ze-he,ze-he+0.006],[xe-he,xe+he,ze+he-0.006,ze+he]].forEach(r=>cuv.add(B(r[0],r[1],ye,yC2,r[2],r[3],paroi,0.5)));
+  const pvc=new THREE.MeshStandardMaterial({color:0x9aa0a4,roughness:0.5});
+  const bouche=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.006,32),new THREE.MeshStandardMaterial({color:0x111111,roughness:0.9})); bouche.position.set(xe,ye+0.002,ze); cuv.add(bouche);
+  // crapaudine : dôme en fils sur l'entrée de la descente
+  const fil=new THREE.MeshStandardMaterial({color:0xc9ccd0,metalness:0.8,roughness:0.35}), rc=0.09, crp=new THREE.Group();
+  for(let k=0;k<6;k++){ const arc=new THREE.Mesh(new THREE.TorusGeometry(rc,0.0035,6,24,Math.PI),fil); arc.rotation.y=k*Math.PI/6; crp.add(arc); }
+  [[rc,0],[rc*0.72,rc*0.69]].forEach(([r,y])=>{ const an=new THREE.Mesh(new THREE.TorusGeometry(r,0.0035,6,32),fil); an.rotation.x=Math.PI/2; an.position.y=y; crp.add(an); });
+  crp.position.set(xe,ye+0.004,ze); crp.traverse(o=>{ if(o.isMesh) o.castShadow=true; }); cuv.add(crp);
+  const desc=new THREE.Mesh(new THREE.CylinderGeometry(0.05,0.05,0.42,24),pvc); desc.position.set(xe,ye-0.21,ze); cuv.add(desc);
+  C.g.add(cuv); C.cuv=cuv;
+  C.anims.push(t=>{ cuv.visible=t>0; cuv.position.y=(1-eOut(seg(t,0,0.6)))*0.5; crp.position.y=ye+0.004+(1-eOut(seg(t,0.6,1)))*0.35; crp.visible=t>0.6; }); }
+
+
 function teinte(m){ C2L.forEach(mm=>{ mm.map=m.map; mm.needsUpdate=true; }); RL2.forEach(o=>o.material[0]=m); }
 
 // ---------- repères ----------
@@ -313,10 +319,10 @@ const reperes=ETAPES.map((e,i)=>{ const el=document.createElement('div'); el.cla
 const svg=$('traits'), NS='http://www.w3.org/2000/svg';
 const lignes=reperes.map(()=>{ const l=document.createElementNS(NS,'line'); l.setAttribute('stroke','#3D6A35'); l.setAttribute('stroke-width','1.4');
   const c=document.createElementNS(NS,'circle'); c.setAttribute('r','3.5'); c.setAttribute('fill','#3D6A35'); [l,c].forEach(x=>{x.style.opacity=0;x.style.transition='opacity .5s'}); svg.append(l,c); return {l,c}; });
-const OFFS=[[-80,46],[-100,-6],[-105,-46],[-95,-86],[-70,-120],[95,-75],[110,-25],[110,-60]];
+const OFFS=[[-80,46],[-100,-6],[-105,-46],[-95,-86],[-70,-120],[95,-75],[110,-25],[110,-60],[60,-40]];
 
 // ---------- déroulé ----------
-const DUREES=[1100,2000,2000,2300,2800,1700,1300,1400], PAUSE=500;
+const DUREES=[1100,2000,2000,2300,2600,1700,1300,1400,1600], PAUSE=500;
 let etape=-1, t0=0, fini=false, eclat=0, eclatCible=0, interagi=false;
 function poser(i,t){ const C=couches[i]; C.g.visible=true; C.anims.forEach(f=>f(t)); }
 function allerA(i){ etape=i; fini=true; couches.forEach((C,k)=>{ C.g.visible=k<=i; if(k<=i) poser(k,1); });
@@ -341,7 +347,7 @@ function boucle(now){
     if(etape<0 || now-t0>d){ if(etape<ETAPES.length-1){ etape++; t0=now; couches[etape].g.visible=true; reperes[etape].vis=true; panneau(etape); } else fini=true; }
     if(etape>=0) poser(etape,Math.min(1,(now-t0)/DUREES[etape]));
   }
-  const trouOn=couches[4].g.visible&&couches[4].cuv.visible;
+  const trouOn=couches[8].g.visible&&couches[8].cuv.visible;
   if(trouOn!==window.__trouOn){ window.__trouOn=trouOn; C2L.forEach(m=>{ if(!m.userData.p||m.userData.p.normal.x!==-1) return; m.clippingPlanes=trouOn?window.__trou:[m.userData.p]; m.clipIntersection=trouOn; m.needsUpdate=true; }); }
   eclat+=(eclatCible-eclat)*0.06;
   couches.forEach((C,k)=>{ if(k>0) C.g.position.y=C.ecl*eclat*0.5; });
