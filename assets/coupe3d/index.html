@@ -94,6 +94,7 @@ addEventListener('DOMContentLoaded',function(){document.body.classList.add('embe
 <div class="teinte" role="group" aria-label="Teinte de l'autoprotection">Finition
 <button type="button" data-t="gris" aria-pressed="true" title="Gris-vert" style="background:#6f7b73"></button>
 <button type="button" data-t="rouge" aria-pressed="false" title="Rouge" style="background:#96482f"></button>
+<button type="button" data-t="blanc" aria-pressed="false" title="Gris-blanc" style="background:#d8dad8"></button>
 </div>
 </div>
 </div>
@@ -191,13 +192,14 @@ const M={
  c1:mat('bitume',{ns:0.7,r:0.85}),
  c2g:mat('c2_gris',{nrm:'granules',ns:1.6}),
  c2r:mat('c2_rouge',{nrm:'granules',ns:1.6}),
+ c2b:mat('c2_blanc',{nrm:'granules',ns:1.6}),
  galets:mat('galets',{ns:1.4,col:0xb9c2cc}),
  alu:mat('alu',{m:1,r:0.55,ns:0.3,e:1.3,col:0xe8ebee}),
  laque:mat('laque',{m:0.35,r:0.7,ns:0.2,col:0xf2f2f0}),
  chant:new THREE.MeshStandardMaterial({color:0x1e1e20,roughness:0.75}),
  carton:new THREE.MeshStandardMaterial({color:0xa98a5f,roughness:0.9})
 };
-M.c2rel=M.c2g; if(MODELE===2) M.c2g=mat('bitume_clair',{nrm:'bitume',ns:0.7,r:0.85});
+M.c2rel=M.c2g; if(MODELE===2){ M.c2g=mat('bitume_clair',{nrm:'bitume',ns:0.7,r:0.85}); M.c2rel=mat('alu_releve',{m:0.85,r:0.42,ns:0.6,e:1.3}); }
 let c2=M.c2g;
 
 // boîte aux UV à l'échelle réelle (texture jamais étirée)
@@ -283,8 +285,11 @@ const hRel=0.58;
   const r1=B(xs[3],L,yPV,hRel,zA+0.012,zA+0.03,decoupe([M.chant,M.chant,M.chant,M.chant,M.c1,M.chant],p1),1.2);
   const r2=B(xs[4],L,yC1-0.01,hRel-0.012,zA+0.03,zA+0.055,decoupe([M.chant,M.chant,M.chant,M.chant,M.c2rel,M.chant],p2),0.8);
   const so=new THREE.Group(); so.add(B(xs[4]-0.02,L,hRel-0.07,hRel+0.07,zA+0.055,zA+0.064,M.alu,0.8), B(xs[4]-0.02,L,hRel+0.07,hRel+0.078,zA,zA+0.064,M.alu,0.8));
-  C.g.add(r1,r2,so);
-  C.anims.push(t=>{ p1.constant=yPV+(hRel-yPV)*eInOut(seg(t,0,0.45)); p2.constant=yC1+(hRel-yC1)*eInOut(seg(t,0.3,0.7)); r2.visible=t>0.3;
+  let tm=M.c2rel; if(tm===M.c2g){ tm=M.c2g.clone(); C2L.push(tm); }
+  const talon=B(xs[4],L,yC2,yC2+0.005,zA+0.055,zA+0.055+0.15,[M.chant,M.chant,tm,M.chant,M.chant,M.chant],0.8);
+  C.g.add(r1,r2,so,talon);
+  C.anims.push(t=>{ p1.constant=t>=1?50:yPV+(hRel-yPV)*eInOut(seg(t,0,0.45)); p2.constant=t>=1?50:yC1+(hRel-yC1)*eInOut(seg(t,0.3,0.7)); r2.visible=t>0.3;
+    talon.visible=t>0.55; talon.scale.z=Math.max(0.001,eOut(seg(t,0.55,0.75)));
     so.visible=t>0.7; so.position.y=(1-eOut(seg(t,0.7,1)))*0.3; }); }
 // 7 · couvertine
 { const C=couche(6,[3.6,hAc+0.04,(zB+zA)/2],1.6);
@@ -348,7 +353,7 @@ function allerA(i){ etape=i; fini=true; couches.forEach((C,k)=>{ C.g.visible=k<=
 function rejouer(){ couches.forEach(C=>C.g.visible=false); reperes.forEach(r=>r.vis=false); etape=-1; fini=false; t0=performance.now()-DUREES[0]-PAUSE; }
 $('bRejouer').onclick=()=>{ eclatCible=0; $('bEclate').setAttribute('aria-pressed','false'); rejouer(); };
 $('bEclate').onclick=e=>{ const on=e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); eclatCible=on?1:0; if(on&&!fini) allerA(ETAPES.length-1); };
-document.querySelectorAll('.teinte:not(.modele) button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.teinte:not(.modele) button').forEach(x=>x.setAttribute('aria-pressed',x===b)); teinte(b.dataset.t==='rouge'?M.c2r:M.c2g); });
+document.querySelectorAll('.teinte:not(.modele) button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.teinte:not(.modele) button').forEach(x=>x.setAttribute('aria-pressed',x===b)); teinte(b.dataset.t==='rouge'?M.c2r:b.dataset.t==='blanc'?M.c2b:M.c2g); });
 document.querySelectorAll('.mbtn').forEach(b=>{ b.setAttribute('aria-pressed',+b.dataset.m===MODELE);
   b.onclick=()=>{ const q=new URLSearchParams(location.search); if(b.dataset.m==='2') q.set('modele','gravillons'); else q.delete('modele'); location.search=q.toString(); }; });
 if(MODELE===2) document.querySelector('.teinte:not(.modele)').style.display='none';
