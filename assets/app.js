@@ -52,8 +52,11 @@ Message : ${v('f-msg')}`;
   a.href=`mailto:${MAIL}?subject=${encodeURIComponent('Demande de devis – '+(st.besoin||'site Internet'))}&body=${encodeURIComponent(txt)}`;
   const c=document.createElement('a');c.className='btn line';c.style.marginLeft='8px';c.href='tel:+33496176032';c.textContent='Appeler';
   box.append(h,t,a,c);f.hidden=true;$('.wz-top').hidden=true;$('.wz-bar').hidden=true;
-  if(ACTION){const fd=new FormData(f);Object.entries(st).forEach(([k,x])=>fd.set(k,x));fetch(ACTION,{method:'POST',headers:{Accept:'application/json'},body:fd}).then(r=>{if(r.ok){h.textContent='Merci ! Votre demande nous a bien été transmise.';t.textContent=`Nous vous rappelons rapidement. Urgence ? ${TEL}.`;a.remove()}}).catch(()=>{})}
+  if(ACTION&&!(f.site_web&&f.site_web.value)){const fd=new FormData(f);Object.entries(st).forEach(([k,x])=>fd.set(k,x));fetch(ACTION,{method:'POST',headers:{Accept:'application/json'},body:fd}).then(r=>{if(r.ok){h.textContent='Merci ! Votre demande nous a bien été transmise.';t.textContent=`Nous vous rappelons rapidement. Urgence ? ${TEL}.`;a.remove()}}).catch(()=>{})}
   box.scrollIntoView({behavior:'smooth',block:'center'});
  });
 }
 }
+
+// hauteur automatique de la coupe 3D (page Étanchéité)
+addEventListener('message',function(e){if(e.origin!==location.origin)return;if(e.data&&e.data.coupe3d){var f=document.querySelector('iframe.coupe3d');if(f)f.style.height=Math.ceil(e.data.coupe3d)+'px'}});

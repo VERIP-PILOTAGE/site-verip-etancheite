@@ -8,3 +8,4 @@ SITE VERIP ETANCHEITE - MISE EN LIGNE
 
 - Activez le certificat SSL gratuit (Let's Encrypt) dans l'espace client OVH et la redirection vers https://www. (fichier .htaccess fourni).
 - Polices hébergées sur le site (assets/fonts) : aucun appel à Google, aucun cookie, pas de bandeau de consentement nécessaire.
+- Sécurité (29/12/2026) : le fichier .htaccess impose HTTPS (HSTS), une politique de contenu (CSP : seuls les fichiers du site s'exécutent), bloque la liste des dossiers et les fichiers internes. Si vous ajoutez un service extérieur (Formspree, carte, vidéo…), il faut ajouter son adresse dans la ligne Content-Security-Policy, sinon il sera bloqué.

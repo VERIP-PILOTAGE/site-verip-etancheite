@@ -463,3 +463,6 @@ footer.f h3.fh{display:block;color:#34473A;font-family:Archivo,sans-serif;font-s
 .cta-cfg{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px}
 .cta-cfg .btn.c3d{background:#A9D3EA!important;border-color:#A9D3EA!important;color:#2C3D31!important}
 .cta-cfg .btn.c3d:hover{background:#94C6E2!important;border-color:#94C6E2!important}
+
+/* Champ piège anti-robots, invisible pour les visiteurs */
+.hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
