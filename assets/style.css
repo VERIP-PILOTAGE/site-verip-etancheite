@@ -458,3 +458,8 @@ html.diapo-ouvert{overflow:hidden}
 .diapo.lecteur .diapo-act{padding:12px 18px 14px}
 
 footer.f h3.fh{display:block;color:#34473A;font-family:Archivo,sans-serif;font-size:inherit;font-weight:700;line-height:inherit;letter-spacing:normal;margin:0 0 10px}
+
+/* Bouton bleu « toiture en 3D » à côté de « Composez votre terrasse » (29 déc. 2026) */
+.cta-cfg{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px}
+.cta-cfg .btn.c3d{background:#A9D3EA!important;border-color:#A9D3EA!important;color:#2C3D31!important}
+.cta-cfg .btn.c3d:hover{background:#94C6E2!important;border-color:#94C6E2!important}
