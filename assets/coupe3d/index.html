@@ -121,6 +121,7 @@ const ETAPES = [
  {t:"La dalle béton", c:"Dalle béton", p:"Le support porteur, avec sa pente vers les évacuations. En réfection, on dépose tout jusqu'à elle avant de reconstruire.", img:"curage-isolant-humide.jpg", leg:"Réfection : dépose de l'ancien complexe et de l'isolant gorgé d'eau"},
  {t:"Le pare-vapeur", c:"Pare-vapeur", p:"Feuille de bitume déroulée et soudée sur la dalle, remontée en équerre en pied d'acrotère : elle empêche la vapeur qui monte du logement de mouiller l'isolant.", img:"soudure-chalumeau.jpg", leg:"Rénovation : pose du pare-vapeur après dépose de l'ancienne étanchéité"},
  {t:"L'isolant", c:"Isolant", p:"Panneaux posés jointifs, joints décalés. C'est la couche qui prend l'eau sur les vieilles toitures : on la remplace dès qu'elle est humide.", img:"pose-membrane-isolant.jpg", leg:"Isolant neuf, début du déroulage de la première couche"},
+ {t:"L'écran de désolidarisation", c:"Désolidarisation", p:"Un voile blanc déroulé sur l'isolant, entre l'isolant et la première couche : il sépare les deux pour que l'étanchéité ne soit pas collée à l'isolant.", img:"", leg:""},
  {t:"Première couche", c:"1re couche SBS", p:"Bitume élastomère SBS déroulé et soudé au chalumeau, lés recouverts et soudés sur toute leur longueur.", img:"soudure-chalumeau-sbs.jpg", leg:"Soudure au chalumeau de la première couche SBS"},
  {t:"Deuxième couche autoprotégée", c:"2e couche autoprotégée", p:"Soudée en plein, joints décalés par rapport à la première. Les paillettes minérales en surface la protègent du soleil.", img:"bicouche-autoprotege-rouge.jpg", leg:"Bicouche autoprotégé terminé"},
  {t:"Relevés et solins", c:"Relevés et solins", p:"L'étanchéité remonte sur l'acrotère en deux couches soudées, puis un solin aluminium ferme le haut du relevé pour que l'eau ne passe jamais derrière.", img:"releves-solins.jpg", leg:"Relevés autoprotégés aluminium et solin en tête, le long de l'acrotère"},
@@ -129,7 +130,7 @@ const ETAPES = [
  {t:"L'EP et sa crapaudine", c:"EP verticale et crapaudine", p:"L'eau pluviale part par une EP verticale posée dans un décaissement de 3 cm sous la surface de la dernière couche. Une crapaudine coiffe l'entrée de la descente : elle retient les feuilles et les gravillons pour qu'elle ne se bouche pas.", img:"", leg:""}
 ];
 if(MODELE===2){
-  Object.assign(ETAPES[4],{t:"Deuxième couche SBS", c:"2e couche SBS", p:"Soudée en plein, joints décalés par rapport à la première. Sous protection lourde, elle reste lisse et un peu plus claire : c'est le gravillon qui la protège du soleil.", img:"", leg:""});
+  Object.assign(ETAPES[5],{t:"Deuxième couche SBS", c:"2e couche SBS", p:"Soudée en plein, joints décalés par rapport à la première. Sous protection lourde, elle reste lisse et un peu plus claire : c'est le gravillon qui la protège du soleil.", img:"", leg:""});
   ETAPES.push({t:"La protection en gravillons roulés", c:"Gravillons roulés 4 cm", p:"Une couche de 4 cm de gravillons roulés protège l'étanchéité du soleil et des chocs, et la maintient en place. Autour de l'EP, la zone reste dégagée.", img:"", leg:""});
 }
 
@@ -157,7 +158,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=0.95;
-renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=false; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.localClippingEnabled=true;
 zone.prepend(renderer.domElement);
 const scene=new THREE.Scene();
@@ -171,7 +172,7 @@ controls.minPolarAngle=0.3; controls.maxPolarAngle=1.35;
 const CIBLE=new THREE.Vector3(2.2,0.1,0); controls.target.copy(CIBLE);
 
 const soleil=new THREE.DirectionalLight(0xfff1dc,2.2);
-soleil.position.set(-3.5,7,5.5); soleil.castShadow=true;
+soleil.position.set(-3.5,7,5.5); soleil.castShadow=false;
 soleil.shadow.mapSize.set(2048,2048); Object.assign(soleil.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:1,far:22});
 soleil.shadow.bias=-0.0003; soleil.shadow.normalBias=0.015;
 scene.add(soleil); soleil.target.position.copy(CIBLE); scene.add(soleil.target);
@@ -189,11 +190,12 @@ const M={
  beton:mat('beton',{ns:1.2}),
  pv:mat('bitume',{col:0xb8b8b8,ns:0.8}),
  iso:mat('isolant',{ns:1.1,col:0xe6c96f}),
+ desol:new THREE.MeshStandardMaterial({color:0xf6f6f3,roughness:0.95}),
  c1:mat('bitume',{ns:0.7,r:0.85}),
  c2g:mat('c2_gris',{nrm:'granules',ns:1.6}),
  c2r:mat('c2_rouge',{nrm:'granules',ns:1.6}),
  c2b:mat('c2_blanc',{nrm:'granules',ns:1.6}),
- galets:mat('galets',{ns:1.4,col:0xb9c2cc}),
+ galets:mat('galets',{ns:1.4,col:0xdfe3e6}),
  alu:mat('alu',{m:1,r:0.55,ns:0.3,e:1.3,col:0xe8ebee}),
  laque:mat('laque',{m:0.35,r:0.7,ns:0.2,col:0xf2f2f0}),
  chant:new THREE.MeshStandardMaterial({color:0x1e1e20,roughness:0.75}),
@@ -218,7 +220,7 @@ function decoupe(mats,plan){ return mats.map(m=>{ const c=m.clone(); c.clippingP
 // ---------- dimensions ----------
 const L=4.4, D=2.8, zB=-D/2, zA=zB+0.22, zF=D/2;
 const hAc=0.8, ePV=0.016, eIso=0.15, eC1=0.026, eC2=0.032;
-const yPV=ePV, yIso=yPV+eIso, yC1=yIso+eC1, yC2=yC1+eC2;
+const eDs=0.004, yPV=ePV, yIso=yPV+eIso, yDs=yIso+eDs, yC1=yDs+eC1, yC2=yC1+eC2, xDs=1.58;
 const xs=[0,0.55,1.2,1.95,2.7];   // retraits en escalier : on voit chaque couche
 const LE=0.95, REC=0.08;            // largeur d'un lé, recouvrement
 
@@ -265,22 +267,24 @@ function lesDeroules(C,x0,y0,e,z0,z1,matDessus,ech,r0,t0,t1){
   const eq=B(xs[1],L,0,0.2,zA,zA+0.012,decoupe([M.chant,M.chant,M.chant,M.chant,M.pv,M.chant],plan),1.2); C.g.add(eq);
   C.anims.push(t=>{ plan.constant=0.2*eOut(seg(t,0.8,1)); eq.visible=t>0.8; }); }
 // 3 · isolant : panneaux posés un à un, joints décalés
-{ const C=couche(2,[xs[2]+0.4,yIso,zF-0.3],0.62); const pw=1.2, pd=1.0, pan=[];
+{ const C=couche(2,[xs[2]+0.19,yIso,zF-0.3],0.62); const pw=1.2, pd=1.0, pan=[];
   for(let x=xs[2],r=0;x<L-0.001;x+=pw,r++){ const dz=(r%2)?0.5:0;
     for(let z=zA+0.012-dz;z<zF-0.001;z+=pd){ const z0=Math.max(zA+0.012,z), z1=Math.min(zF,z+pd); if(z1-z0<0.06) continue;
       const m=B(x+0.002,Math.min(L,x+pw)-0.002,yPV,yIso,z0+0.002,z1-0.002,M.iso,0.9); C.g.add(m); pan.push(m); } }
   pan.forEach((m,k)=>{ const y=m.position.y, a=k/pan.length*0.8, b=a+0.22;
     C.anims.push(t=>{ const p=eOut(seg(t,a,b)); m.position.y=y+(1-p)*0.7; m.visible=t>=a; }); }); }
-// 4 · première couche SBS déroulée
-{ const C=couche(3,[xs[3]+0.35,yC1,zF-0.3],0.98); lesDeroules(C,xs[3],yIso,eC1,zA+0.03,zF,M.c1,1.2,0.1,0,1); }
+// 4 · écran de désolidarisation blanc, déroulé sur l'isolant
+{ const C=couche(3,[xDs+0.19,yDs,zF-0.15],0.8); lesDeroules(C,xDs,yIso,eDs,zA+0.02,zF,M.desol,1.2,0.07,0,1); }
+// 5 · première couche SBS déroulée
+{ const C=couche(4,[xs[3]+0.35,yC1,zF-0.3],0.98); lesDeroules(C,xs[3],yDs,eC1,zA+0.03,zF,M.c1,1.2,0.1,0,1); }
 // 5 · deuxième couche autoprotégée déroulée, joints décalés
-{ const C=couche(4,[xs[4]+0.4,yC2,zF-0.35],1.36);
+{ const C=couche(5,[xs[4]+0.4,yC2,zF-0.35],1.36);
   lesDeroules(C,xs[4],yC1,eC2,zA+0.055,zF-0.45,M.c2g,0.8,0.11,0,0.78);
   // dernier demi-lé côté façade (joints décalés par rapport à la 1re couche)
   lesDeroules(C,xs[4],yC1+0.0008,eC2,zF-0.5,zF,M.c2g,0.8,0.11,0.78,1);}
 const hRel=0.58;
 // 6 · relevés (deux couches) et solin en tête
-{ const C=couche(5,[xs[4]+0.3,hRel-0.06,zA+0.055],1.36);
+{ const C=couche(6,[xs[4]+0.3,hRel-0.06,zA+0.055],1.36);
   const p1=new THREE.Plane(new THREE.Vector3(0,-1,0),yPV), p2=new THREE.Plane(new THREE.Vector3(0,-1,0),yC1);
   const r1=B(xs[3],L,yPV,hRel,zA+0.012,zA+0.03,decoupe([M.chant,M.chant,M.chant,M.chant,M.c1,M.chant],p1),1.2);
   const r2=B(xs[4],L,yC1-0.01,hRel-0.012,zA+0.03,zA+0.055,decoupe([M.chant,M.chant,M.chant,M.chant,M.c2rel,M.chant],p2),0.8);
@@ -292,22 +296,27 @@ const hRel=0.58;
     const pts=A.concat(Bk.reverse()), sh=new THREE.Shape(); pts.forEach((p,i)=>{ const x=-p[0]; i?sh.lineTo(x,p[1]):sh.moveTo(x,p[1]); });
     const lg=L-(xs[4]-0.02), g=new THREE.ExtrudeGeometry(sh,{depth:lg,bevelEnabled:false}); g.rotateY(Math.PI/2);
     const m=new THREE.Mesh(g,M.alu); m.castShadow=true; m.receiveShadow=true; m.position.set(xs[4]-0.02,hRel-0.085,zA+0.055); so.add(m);
+    // cordon de mastic dans la lèvre en tête du solin
+    { const gm=new THREE.CylinderGeometry(1,1,lg,24); gm.rotateZ(Math.PI/2);
+      const ma=new THREE.Mesh(gm,new THREE.MeshStandardMaterial({color:0x8e9196,roughness:0.55}));
+      ma.scale.set(1,0.0085,0.008); ma.position.set(xs[4]-0.02+lg/2,hRel-0.085+0.147,zA+0.055+0.0075); so.add(ma); }
     // vis de fixation dans la bande haute
     for(let x=xs[4]+0.25;x<L;x+=0.45){ const v=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.004,12),M.alu); v.rotation.x=Math.PI/2; v.position.set(x,hRel-0.085+0.112,zA+0.055+ep+0.002); so.add(v); } }
   let tm=M.c2rel; if(tm===M.c2g){ tm=M.c2g.clone(); C2L.push(tm); }
   const talon=B(xs[4],L,yC2,yC2+0.005,zA+0.055,zA+0.055+0.15,[M.chant,M.chant,tm,M.chant,M.chant,M.chant],0.8);
-  C.g.add(r1,r2,so,talon);
+  const gR1=new THREE.Group(), gR2=new THREE.Group(), gSo=new THREE.Group(); gR1.add(r1); gR2.add(r2,talon); gSo.add(so);
+  C.g.add(gR1,gR2,gSo); C.sub=[[gR1,1.17],[gR2,1.5],[gSo,1.56]];
   C.anims.push(t=>{ p1.constant=t>=1?50:yPV+(hRel-yPV)*eInOut(seg(t,0,0.45)); p2.constant=t>=1?50:yC1+(hRel-yC1)*eInOut(seg(t,0.3,0.7)); r2.visible=t>0.3;
     talon.visible=t>0.55; talon.scale.z=Math.max(0.001,eOut(seg(t,0.55,0.75)));
     so.visible=t>0.7; so.position.y=(1-eOut(seg(t,0.7,1)))*0.3; }); }
 // 7 · couvertine
-{ const C=couche(6,[3.6,hAc+0.04,(zB+zA)/2],1.6);
+{ const C=couche(7,[3.6,hAc+0.04,(zB+zA)/2],1.6);
   const xC=3.2, e=0.012, cv=new THREE.Group();
   cv.add(B(xC,L,hAc+0.03,hAc+0.03+e,zB-0.05,zA+0.05,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zA+0.05,zA+0.05+e,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zB-0.05-e,zB-0.05,M.laque,1));
   C.g.add(cv);
   C.anims.push(t=>{ const b=eOut(seg(t,0,1)); cv.position.set(0,(1-b)*0.8,0); cv.visible=t>0; }); }
 // 8 · garde-corps aluminium fixé sur la face intérieure de l'acrotère
-{ const C=couche(7,[3.0,yC2+0.95,zA+0.1],1.85);
+{ const C=couche(8,[3.0,yC2+0.95,zA+0.1],1.85);
   const gc=new THREE.Group(), zG=zA+0.1, yH=yC2+1.1, yM=yC2+0.6;
   const tube=(x0,x1,y)=>{ const g=new THREE.CylinderGeometry(0.021,0.021,x1-x0,20); g.rotateZ(Math.PI/2); const m=new THREE.Mesh(g,M.alu); m.position.set((x0+x1)/2,y,zG); m.castShadow=true; return m; };
   [3.0,4.2].forEach(x=>{ gc.add(B(x-0.025,x+0.025,hRel+0.12,yH+0.03,zG-0.015,zG+0.015,M.alu,0.6));
@@ -316,7 +325,7 @@ const hRel=0.58;
   C.anims.push(t=>{ const g=eOut(seg(t,0,1)); gc.position.y=(1-g)*0.9; gc.visible=t>0; }); }
 
 // 9 · EP verticale dans un décaissement de 3 cm sous la surface de la dernière couche, avec sa crapaudine
-{ const C=couche(8,[4.1,yC2,zA+0.75],1.36);
+{ const C=couche(9,[4.1,yC2,zA+0.75],1.36);
   const xe=3.75, ze=zA+0.42, he=0.2, ye=yC2-0.03;
   window.__trou=[new THREE.Plane(new THREE.Vector3(-1,0,0),xe-he), new THREE.Plane(new THREE.Vector3(1,0,0),-(xe+he)), new THREE.Plane(new THREE.Vector3(0,0,-1),ze-he), new THREE.Plane(new THREE.Vector3(0,0,1),-(ze+he))];
   const cuv=new THREE.Group(), platine=new THREE.MeshStandardMaterial({color:0x8d949a,metalness:0.6,roughness:0.45}), paroi=M.c2g.clone(); C2L.push(paroi);
@@ -335,12 +344,21 @@ const hRel=0.58;
 
 
 // 10 · protection lourde : gravillons roulés sur 4 cm (modèle 2)
-if(MODELE===2){ const C=couche(9,[3.5,yC2+0.04,zF-0.3],1.6), eG=0.04;
+if(MODELE===2){ const C=couche(10,[3.5,yC2+0.04,zF-0.3],1.6), eG=0.04;
   const g=new THREE.BoxGeometry(L-3.25,eG,zF-(zA+0.055)); g.translate(0,eG/2,0);
   const uv=g.attributes.uv, tl=[[zF-zA,eG],[zF-zA,eG],[L-3.25,zF-zA],[L-3.25,zF-zA],[L-3.25,eG],[L-3.25,eG]];
   for(let f=0;f<6;f++) for(let k=0;k<4;k++){ const i=f*4+k; uv.setXY(i,uv.getX(i)*tl[f][0]/0.5,uv.getY(i)*tl[f][1]/0.5); }
   const mg=M.galets.clone(); mg.clippingPlanes=window.__trou; mg.clipIntersection=true; mg.clipShadows=true;
   const gr=new THREE.Mesh(g,mg); gr.castShadow=true; gr.receiveShadow=true; gr.position.set((3.25+L)/2,yC2,(zA+0.055+zF)/2); C.g.add(gr);
+  // galets roulés 16/32 visibles en surface (instanciés, teintes de gris clair variées)
+  { const W=L-3.25, P=zF-(zA+0.055), N=Math.round(W*P*2600), sg=new THREE.SphereGeometry(1,12,8);
+    const pm=new THREE.MeshStandardMaterial({roughness:0.85,metalness:0,envMapIntensity:0.6,clippingPlanes:window.__trou,clipIntersection:true,clipShadows:true});
+    const im=new THREE.InstancedMesh(sg,pm,N), o=new THREE.Object3D(), c=new THREE.Color(); let r=7;
+    const rnd=()=>((r=(r*16807)%2147483647)/2147483647);
+    for(let i=0;i<N;i++){ const d=0.008+rnd()*0.008; o.position.set(-W/2+rnd()*W, eG-d*0.45, -P/2+rnd()*P);
+      o.scale.set(d*(0.9+rnd()*0.35), d*(0.55+rnd()*0.25), d*(0.8+rnd()*0.3)); o.rotation.set(rnd()*0.4,rnd()*Math.PI*2,rnd()*0.4); o.updateMatrix(); im.setMatrixAt(i,o.matrix);
+      const v=0.22+rnd()*0.12, w=rnd()*0.03; c.setRGB(v+w*0.6,v+w*0.3,v); im.setColorAt(i,c); }
+    im.castShadow=true; im.receiveShadow=true; gr.add(im); }
   C.anims.push(t=>{ const p=eOut(seg(t,0,1)); gr.scale.y=Math.max(0.001,p); gr.visible=t>0; }); }
 
 function teinte(m){ C2L.forEach(mm=>{ mm.map=m.map; mm.needsUpdate=true; }); RL2.forEach(o=>o.material[0]=m); }
@@ -351,27 +369,34 @@ const reperes=ETAPES.map((e,i)=>{ const el=document.createElement('div'); el.cla
 const svg=$('traits'), NS='http://www.w3.org/2000/svg';
 const lignes=reperes.map(()=>{ const l=document.createElementNS(NS,'line'); l.setAttribute('stroke','#3D6A35'); l.setAttribute('stroke-width','1.4');
   const c=document.createElementNS(NS,'circle'); c.setAttribute('r','3.5'); c.setAttribute('fill','#3D6A35'); [l,c].forEach(x=>{x.style.opacity=0;x.style.transition='opacity .5s'}); svg.append(l,c); return {l,c}; });
-const OFFS=[[-80,46],[-100,-6],[-105,-46],[-95,-86],[-70,-120],[95,-75],[110,-25],[110,-60],[60,-40],[-60,-40]];
+const OFFS=[[-80,46],[-100,-6],[-105,-46],[-100,-66],[-95,-86],[-70,-120],[95,-75],[110,-25],[110,-60],[60,-40],[-60,-40]];
 
 // ---------- déroulé ----------
-const DUREES=[1100,2000,2000,2300,2600,1700,1300,1400,1600,1800], PAUSE=500;
-let etape=-1, t0=0, fini=false, eclat=0, eclatCible=0, interagi=false;
+const DUREES=[1100,2000,2000,1700,2300,2600,1700,1300,1400,1600,1800], PAUSE=500;
+let etape=-1, t0=0, fini=false, eclat=0, eclatCible=0, interagi=false, touche=false;
+const VUE0={p:null,t:new THREE.Vector3(2.2,0.1,0)};
+const ZOOMS={6:{p:[5.3,0.85,-0.3],t:[4.15,0.55,-1.12]},7:{p:[5.3,1.25,-0.35],t:[4.1,0.82,-1.3]},8:{p:[5.9,1.7,0.7],t:[3.7,1.05,-1.15]}};
+let zoom=null, zoomSur=-1;
+function vueVers(i){ const Z=ZOOMS[i]; let p,t;
+  if(Z){ const dy=couches[i].ecl*eclatCible*0.5; p=new THREE.Vector3(Z.p[0],Z.p[1]+dy,Z.p[2]); t=new THREE.Vector3(Z.t[0],Z.t[1]+dy-eclatCible*0.4,Z.t[2]); }
+  else { if(zoomSur<0) return; p=VUE0.p.clone(); t=VUE0.t.clone(); }
+  zoomSur=Z?i:-1; interagi=true; zoom={p0:camera.position.clone(),t0:CIBLE.clone(),p,t,d:performance.now()}; }
 function poser(i,t){ const C=couches[i]; C.g.visible=true; C.anims.forEach(f=>f(t)); }
 function allerA(i){ etape=i; fini=true; couches.forEach((C,k)=>{ C.g.visible=k<=i; if(k<=i) poser(k,1); });
-  reperes.forEach((r,k)=>r.vis=k<=i); panneau(i); }
+  reperes.forEach((r,k)=>r.vis=k<=i); panneau(i); vueVers(i); }
 function rejouer(){ couches.forEach(C=>C.g.visible=false); reperes.forEach(r=>r.vis=false); etape=-1; fini=false; t0=performance.now()-DUREES[0]-PAUSE; }
-$('bRejouer').onclick=()=>{ eclatCible=0; $('bEclate').setAttribute('aria-pressed','false'); rejouer(); };
-$('bEclate').onclick=e=>{ const on=e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); eclatCible=on?1:0; if(on&&!fini) allerA(ETAPES.length-1); };
+$('bRejouer').onclick=()=>{ eclatCible=0; touche=false; if(zoomSur>=0) vueVers(-1); $('bEclate').setAttribute('aria-pressed','false'); rejouer(); };
+$('bEclate').onclick=e=>{ const on=e.currentTarget.getAttribute('aria-pressed')!=='true'; e.currentTarget.setAttribute('aria-pressed',on); eclatCible=on?1:0; if(on&&!fini) allerA(ETAPES.length-1); else if(zoomSur>=0){ const z=zoomSur; zoomSur=-1; vueVers(z); } };
 document.querySelectorAll('.teinte:not(.modele) button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.teinte:not(.modele) button').forEach(x=>x.setAttribute('aria-pressed',x===b)); teinte(b.dataset.t==='rouge'?M.c2r:b.dataset.t==='blanc'?M.c2b:M.c2g); });
 document.querySelectorAll('.mbtn').forEach(b=>{ b.setAttribute('aria-pressed',+b.dataset.m===MODELE);
   b.onclick=()=>{ const q=new URLSearchParams(location.search); if(b.dataset.m==='2') q.set('modele','gravillons'); else q.delete('modele'); location.search=q.toString(); }; });
 if(MODELE===2) document.querySelector('.teinte:not(.modele)').style.display='none';
 window.__vue=(p,t)=>{ interagi=true; camera.position.set(...p); CIBLE.set(...t); };
-controls.addEventListener('start',()=>{ interagi=true; $('aide').style.opacity=0; });
+controls.addEventListener('start',()=>{ interagi=true; touche=true; zoom=null; $('aide').style.opacity=0; });
 
 function taille(){ const w=zone.clientWidth,h=zone.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
   const port=w/h<1.1; camera.fov=port?37:31; camera.updateProjectionMatrix();
-  if(!interagi) camera.position.set(port?-2.4:-3.0, port?4.2:3.5, port?6.8:6.3); }
+  VUE0.p=new THREE.Vector3(port?-2.4:-3.0, port?4.2:3.5, port?6.8:6.3); if(!interagi) camera.position.copy(VUE0.p); }
 new ResizeObserver(taille).observe(zone);
 
 const reduit=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -380,15 +405,17 @@ function boucle(now){
   requestAnimationFrame(boucle);
   if(!fini && etape<ETAPES.length){
     const d=etape<0?0:DUREES[etape]+PAUSE;
-    if(etape<0 || now-t0>d){ if(etape<ETAPES.length-1){ etape++; t0=now; couches[etape].g.visible=true; reperes[etape].vis=true; panneau(etape); } else fini=true; }
+    if(etape<0 || now-t0>d){ if(etape<ETAPES.length-1){ etape++; t0=now; couches[etape].g.visible=true; reperes[etape].vis=true; panneau(etape); if(!touche) vueVers(etape); } else fini=true; }
     if(etape>=0) poser(etape,Math.min(1,(now-t0)/DUREES[etape]));
   }
-  const trouOn=couches[8].g.visible&&couches[8].cuv.visible;
+  const trouOn=couches[9].g.visible&&couches[9].cuv.visible;
   if(trouOn!==window.__trouOn){ window.__trouOn=trouOn; C2L.forEach(m=>{ if(!m.userData.p||m.userData.p.normal.x!==-1) return; m.clippingPlanes=trouOn?window.__trou:[m.userData.p]; m.clipIntersection=trouOn; m.needsUpdate=true; }); }
   eclat+=(eclatCible-eclat)*0.06;
-  couches.forEach((C,k)=>{ if(k>0) C.g.position.y=C.ecl*eclat*0.5; });
+  couches.forEach((C,k)=>{ if(k>0) C.g.position.y=C.ecl*eclat*0.5; if(C.sub) C.sub.forEach(([o,e])=>o.position.y=(e-C.ecl)*eclat*0.5); });
   if(!interagi && !reduit){ const r=Math.hypot(camera.position.x-CIBLE.x,camera.position.z-CIBLE.z); if(base===null) base=Math.atan2(camera.position.z-CIBLE.z,camera.position.x-CIBLE.x);
     const a=base+Math.sin((now-tDeb)/5600)*0.17; camera.position.x=CIBLE.x+r*Math.cos(a); camera.position.z=CIBLE.z+r*Math.sin(a); }
+  if(zoom){ const k=Math.min(1,(now-zoom.d)/1300), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
+    camera.position.lerpVectors(zoom.p0,zoom.p,e); CIBLE.lerpVectors(zoom.t0,zoom.t,e); if(k>=1) zoom=null; }
   controls.target.set(CIBLE.x,CIBLE.y+eclat*0.4,CIBLE.z);
   controls.update(); renderer.render(scene,camera);
   const W=zone.clientWidth,H=zone.clientHeight, k7=W<560?0.65:1;
