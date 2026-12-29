@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://www.verip06-etancheite.fr/</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>1.0</priority>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/toiture-photovoltaique.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/vegetalisation-grue.jpg</image:loc></image:image>
@@ -13,8 +13,9 @@
   </url>
   <url>
     <loc>https://www.verip06-etancheite.fr/etancheite.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>0.7</priority>
+    <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/autoprotege-rouge-vert.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/curage-isolant-humide.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/pose-membrane-isolant.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/soudure-chalumeau.jpg</image:loc></image:image>
@@ -113,7 +114,7 @@
   </url>
   <url>
     <loc>https://www.verip06-etancheite.fr/entretien.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/gouttiere-obstruee.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/naissance-ouverte.jpg</image:loc></image:image>
@@ -128,14 +129,14 @@
   </url>
   <url>
     <loc>https://www.verip06-etancheite.fr/realisations.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/photovoltaique-avant.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/toiture-photovoltaique.jpg</image:loc></image:image>
   </url>
   <url>
     <loc>https://www.verip06-etancheite.fr/professionnels.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>0.7</priority>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/mini-grue-toiture.jpg</image:loc></image:image>
     <image:image><image:loc>https://www.verip06-etancheite.fr/assets/photos/grue-mobile-levage.jpg</image:loc></image:image>
@@ -151,7 +152,7 @@
   </url>
   <url>
     <loc>https://www.verip06-etancheite.fr/mentions-legales.html</loc>
-    <lastmod>2026-12-28</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <priority>0.3</priority>
   </url>
 </urlset>
