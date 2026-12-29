@@ -50,7 +50,8 @@ h1{font:800 clamp(28px,4.4vw,46px)/1.05 Archivo,sans-serif;text-transform:upperc
 .panneau h2{font:800 25px/1.1 Archivo,sans-serif;text-transform:uppercase;margin:10px 0 6px}
 .panneau p{margin:0 0 14px;color:var(--soft)}
 .photo{margin:0;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
-.photo img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;margin:0 auto;transition:opacity .5s}
+.photo{max-width:100%;margin-left:auto!important;margin-right:auto!important}
+.photo img{display:block;width:100%;height:auto;transition:opacity .5s}
 .photo figcaption{font-size:13px;color:var(--soft);padding:7px 12px}
 .photo .chantier{font:700 11px Archivo;letter-spacing:.1em;text-transform:uppercase;color:var(--goldink);display:block}
 .pts{display:flex;gap:5px;margin:14px 0 0}
@@ -118,7 +119,7 @@ const ETAPES = [
  {t:"L'isolant", c:"Isolant", p:"Panneaux posés jointifs, joints décalés. C'est la couche qui prend l'eau sur les vieilles toitures : on la remplace dès qu'elle est humide.", img:"pose-membrane-isolant.jpg", leg:"Isolant neuf, début du déroulage de la première couche"},
  {t:"Première couche", c:"1re couche SBS", p:"Bitume élastomère SBS déroulé et soudé au chalumeau, lés recouverts et soudés sur toute leur longueur.", img:"soudure-chalumeau-sbs.jpg", leg:"Soudure au chalumeau de la première couche SBS"},
  {t:"Deuxième couche autoprotégée", c:"2e couche autoprotégée", p:"Soudée en plein, joints décalés par rapport à la première. Les paillettes minérales en surface la protègent du soleil.", img:"bicouche-autoprotege-rouge.jpg", leg:"Bicouche autoprotégé terminé"},
- {t:"Relevés, garde-corps et EP", c:"Relevés + garde-corps et dispositif de rétention d'eau", p:"L'étanchéité remonte sur l'acrotère en deux couches soudées. Le garde-corps se fixe sur la face de l'acrotère. L'eau pluviale part par une EP verticale posée dans un décaissement de 3 cm sous la surface de la dernière couche, équipée de son dispositif de rétention d'eau.", img:"releves-acrotere-soudes.jpg", leg:"Relevés soudés le long de l'acrotère"},
+ {t:"Relevés, garde-corps et EP", c:"Relevés + garde-corps et dispositif de rétention d'eau", p:"L'étanchéité remonte sur l'acrotère en deux couches soudées. Le garde-corps se fixe sur la face de l'acrotère. L'eau pluviale part par une EP verticale posée dans un décaissement de 3 cm sous la surface de la dernière couche, équipée de son dispositif de rétention d'eau.", img:"releves-garde-corps-ep.jpg", leg:"Relevés, garde-corps fixé sur l'acrotère et EP avec son dispositif de rétention d'eau"},
  {t:"La couvertine", c:"Couvertine", p:"Une couvertine aluminium coiffe l'acrotère et renvoie l'eau de pluie vers la toiture.", img:"couvertine-aluminium.jpg", leg:"Couvertine aluminium en tête d'acrotère"}
 ];
 
@@ -127,11 +128,13 @@ const $ = id => document.getElementById(id);
 const pts = $('pts'), liste = $('liste');
 ETAPES.forEach((e,i)=>{ pts.append(document.createElement('i'));
   const li=document.createElement('li'); li.innerHTML='<b>'+(i+1)+'</b>'+e.t; li.onclick=()=>allerA(i); liste.append(li); });
+function ajuste(){ const img=$('pImg'), f=img.closest('figure'); if(!img.naturalWidth) return; const r=img.naturalWidth/img.naturalHeight; f.style.width=Math.min(f.parentElement.clientWidth,Math.max(260,420*r))+'px'; }
+addEventListener('resize',ajuste); $('pImg').addEventListener('load',ajuste);
 function panneau(i){
   const e=ETAPES[i];
   $('pNum').textContent=(i+1)+' / '+ETAPES.length; $('pTitre').textContent=e.t; $('pTexte').textContent=e.p;
   const img=$('pImg');
-  if(!img.src.endsWith(e.img)){ img.style.opacity=0; setTimeout(()=>{img.onload=()=>img.style.opacity=1; img.src='../photos/'+e.img; img.alt=e.leg;},250); }
+  if(!img.src.endsWith(e.img)){ img.style.opacity=0; setTimeout(()=>{img.onload=()=>{ ajuste(); img.style.opacity=1; }; img.src='../photos/'+e.img; img.alt=e.leg;},250); }
   $('pLeg').textContent=e.leg;
   [...pts.children].forEach((p,k)=>p.classList.toggle('on',k<=i));
   [...liste.children].forEach((l,k)=>l.classList.toggle('act',k===i));
@@ -175,7 +178,7 @@ function mat(n,o={}){ return new THREE.MeshStandardMaterial({map:tex(o.map||n),n
 const M={
  beton:mat('beton',{ns:1.2}),
  pv:mat('bitume',{col:0xb8b8b8,ns:0.8}),
- iso:mat('isolant',{ns:1.1,col:0xf4f1ea}),
+ iso:mat('isolant',{ns:1.1,col:0xe6c96f}),
  c1:mat('bitume',{ns:0.7,r:0.85}),
  c2g:mat('c2_gris',{nrm:'granules',ns:1.6}),
  c2r:mat('c2_rouge',{nrm:'granules',ns:1.6}),
