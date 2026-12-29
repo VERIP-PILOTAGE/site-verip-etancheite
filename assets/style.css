@@ -404,3 +404,8 @@ main img{height:auto}
 .voir-aussi a{display:block;padding:14px 16px;background:#fff;border:1px solid #CFE3C6;border-radius:12px;color:#2F5A2A;font-weight:600;text-decoration:none}
 .voir-aussi a:hover,.voir-aussi a:focus-visible{border-color:#9ED08C;background:#E9F5E3}
 .voir-aussi a::after{content:" →"}
+
+/* Galerie : chaque photo garde son format entier (page Entretien) */
+.galerie{columns:3 260px;column-gap:16px}
+.galerie figure.ph1{break-inside:avoid;margin:0 0 16px}
+.galerie figure.ph1 img{aspect-ratio:auto;height:auto}
