@@ -406,8 +406,53 @@ main img{height:auto}
 .voir-aussi a{display:block;padding:14px 16px;background:#fff;border:1px solid #CFE3C6;border-radius:12px;color:#2F5A2A;font-weight:600;text-decoration:none}
 .voir-aussi a:hover,.voir-aussi a:focus-visible{border-color:#9ED08C;background:#E9F5E3}
 .voir-aussi a::after{content:" →"}
+/* Diaporama des prestations */
+.diapo{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.diapo[hidden]{display:none}
+html.diapo-ouvert{overflow:hidden}
+.diapo-fond{position:absolute;inset:0;background:rgba(238,246,235,.92);backdrop-filter:blur(3px)}
+.diapo-boite{position:relative;width:min(920px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(52,71,58,.25)}
+.diapo-x{position:absolute;top:10px;right:10px;z-index:3;width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.95);font-size:26px;line-height:1;color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.diapo-vue{position:relative;overflow:hidden;background:#fff;aspect-ratio:var(--r,1.6);width:min(100%,calc(62vh * var(--r,1.6)));margin:0 auto}
+.diapo-piste{display:flex;height:100%;transition:transform 1.6s cubic-bezier(.45,.05,.2,1)}
+
+.diapo-piste figure{flex:0 0 100%;margin:0;height:100%;position:relative;overflow:hidden;background:var(--card)}
+.diapo-piste .flou{display:none}
+.diapo-piste img{position:relative;width:100%;height:100%;object-fit:contain}
+.diapo-prec,.diapo-suiv{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:28px;line-height:1;color:var(--ink);cursor:pointer}
+.diapo-prec{left:10px}.diapo-suiv{right:10px}
+.diapo-barre{height:4px;background:var(--line)}.diapo-barre i{display:block;height:100%;width:0;background:var(--gold)}
+.diapo-txt{padding:18px 22px 22px}
+.diapo-txt h3{font-size:24px;margin-bottom:4px}
+.diapo-legs{overflow:hidden;margin:0 0 6px}
+.diapo-legpiste{display:flex;transition:transform 1.6s cubic-bezier(.45,.05,.2,1)}
+.diapo-legpiste p{flex:0 0 100%;margin:0;font-weight:600;min-height:1.6em}
+.diapo-desc{color:var(--soft);margin:0 0 14px}
+.diapo-act{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.diapo-pause{font:600 15px Inter,sans-serif;background:#fff;border:1px solid var(--line);border-radius:8px;padding:11px 16px;color:var(--ink);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.diapo-piste,.diapo-legpiste{transition:none!important}}
+/* Défilement automatique des photos (Réalisations) */
+.defile.defile-on{display:block;position:relative;aspect-ratio:var(--r,1.5);overflow:hidden;border-radius:8px;background:#fff;transition:aspect-ratio 1.2s ease}
+.defile.defile-on figure{position:absolute;inset:0;margin:0;opacity:0;transform:translateX(8%) scale(1.04);transition:opacity 1.6s ease,transform 2.2s cubic-bezier(.3,.1,.2,1);z-index:1}
+.defile.defile-on figure img{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}
+.defile.defile-on figure.actif{opacity:1;transform:none;z-index:2}
+.defile.defile-on figure.avant{opacity:0;transform:translateX(-6%) scale(.97);z-index:1}
+.defile-pts{position:absolute;right:12px;top:12px;z-index:3;display:flex;gap:6px}
+.defile-pts i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.6);transition:background .6s}
+.defile-pts i.on{background:var(--gold)}
+@media (prefers-reduced-motion:reduce){.defile.defile-on figure{transition:none}}
 
 /* Galerie : chaque photo garde son format entier (page Entretien) */
 .galerie{columns:3 260px;column-gap:16px}
 .galerie figure.ph1{break-inside:avoid;margin:0 0 16px}
 .galerie figure.ph1 img{aspect-ratio:auto;height:auto}
+/* Lecteur de page (cartes prestations de l'accueil) */
+.diapo.lecteur .diapo-boite{display:flex;flex-direction:column;height:calc(100vh - 32px);max-height:none;overflow:hidden;width:min(1100px,100%)}
+.lect-tete{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px 10px 22px;border-bottom:1px solid var(--line)}
+.lect-tete h3{margin:0;font-size:22px}
+.diapo.lecteur .diapo-x{position:static;flex:none;box-shadow:none;border:1px solid var(--line)}
+.lect-page{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;transition:opacity .6s ease}
+.lect-page.fondu{opacity:0}
+.lect-page .band{padding:28px max(3vw,16px)}
+.lect-charge{padding:30px 22px;color:var(--soft)}
+.diapo.lecteur .diapo-act{padding:12px 18px 14px}
