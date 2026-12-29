@@ -24,6 +24,6 @@ Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
 ExpiresActive On
 ExpiresByType image/jpeg "access plus 1 year"
 ExpiresByType font/woff2 "access plus 1 year"
-ExpiresByType text/css "access plus 1 week"
-ExpiresByType application/javascript "access plus 1 week"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
 </IfModule>

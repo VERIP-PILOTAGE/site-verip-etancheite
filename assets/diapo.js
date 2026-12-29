@@ -21,7 +21,7 @@
  page.addEventListener('scroll',function(){if(attente)pos=page.scrollTop;maj()},{passive:true});
  function contenu(url,ancre){if(cache[url])return Promise.resolve(cache[url]);
   return fetch(url).then(function(r){return r.text()}).then(function(h){return cache[url]=new DOMParser().parseFromString(h,'text/html')})}
- function ouvrir(a){retour=a;var href=a.getAttribute('href'),url=href.split('#')[0],ancre=href.split('#')[1];
+ function ouvrir(a){if(getComputedStyle(d).position!=='fixed'){location.href=a.getAttribute('href');return}retour=a;var href=a.getAttribute('href'),url=href.split('#')[0],ancre=href.split('#')[1];
   d.querySelector('#diapoT').textContent=a.querySelector('b').textContent;d.querySelector('.diapo-lien').href=href;
   page.innerHTML='<p class="lect-charge">Chargement…</p>';pos=0;page.scrollTop=0;maj();d.hidden=false;document.documentElement.classList.add('diapo-ouvert');
   btnP.textContent=pause?'Lecture':'Pause';d.querySelector('.diapo-x').focus();
