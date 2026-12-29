@@ -284,7 +284,16 @@ const hRel=0.58;
   const p1=new THREE.Plane(new THREE.Vector3(0,-1,0),yPV), p2=new THREE.Plane(new THREE.Vector3(0,-1,0),yC1);
   const r1=B(xs[3],L,yPV,hRel,zA+0.012,zA+0.03,decoupe([M.chant,M.chant,M.chant,M.chant,M.c1,M.chant],p1),1.2);
   const r2=B(xs[4],L,yC1-0.01,hRel-0.012,zA+0.03,zA+0.055,decoupe([M.chant,M.chant,M.chant,M.chant,M.c2rel,M.chant],p2),0.8);
-  const so=new THREE.Group(); so.add(B(xs[4]-0.02,L,hRel-0.07,hRel+0.07,zA+0.055,zA+0.064,M.alu,0.8), B(xs[4]-0.02,L,hRel+0.07,hRel+0.078,zA,zA+0.064,M.alu,0.8));
+  // solin aluminium : profil réel (lèvre à mastic en tête, bande de fixation, ressaut, bavette évasée)
+  const so=new THREE.Group();
+  { const P=[[0.014,0.152],[0,0.136],[0,0.088],[0.012,0.078],[0.019,0]], ep=0.0035, A=[],Bk=[];
+    for(let i=0;i<P.length;i++){ const a=P[Math.max(0,i-1)], c=P[Math.min(P.length-1,i+1)]; let dx=c[0]-a[0], dy=c[1]-a[1]; const n=Math.hypot(dx,dy); dx/=n; dy/=n;
+      A.push(P[i]); Bk.push([P[i][0]+dy*ep, P[i][1]-dx*ep]); }
+    const pts=A.concat(Bk.reverse()), sh=new THREE.Shape(); pts.forEach((p,i)=>{ const x=-p[0]; i?sh.lineTo(x,p[1]):sh.moveTo(x,p[1]); });
+    const lg=L-(xs[4]-0.02), g=new THREE.ExtrudeGeometry(sh,{depth:lg,bevelEnabled:false}); g.rotateY(Math.PI/2);
+    const m=new THREE.Mesh(g,M.alu); m.castShadow=true; m.receiveShadow=true; m.position.set(xs[4]-0.02,hRel-0.085,zA+0.055); so.add(m);
+    // vis de fixation dans la bande haute
+    for(let x=xs[4]+0.25;x<L;x+=0.45){ const v=new THREE.Mesh(new THREE.CylinderGeometry(0.006,0.006,0.004,12),M.alu); v.rotation.x=Math.PI/2; v.position.set(x,hRel-0.085+0.112,zA+0.055+ep+0.002); so.add(v); } }
   let tm=M.c2rel; if(tm===M.c2g){ tm=M.c2g.clone(); C2L.push(tm); }
   const talon=B(xs[4],L,yC2,yC2+0.005,zA+0.055,zA+0.055+0.15,[M.chant,M.chant,tm,M.chant,M.chant,M.chant],0.8);
   C.g.add(r1,r2,so,talon);
@@ -357,6 +366,7 @@ document.querySelectorAll('.teinte:not(.modele) button').forEach(b=>b.onclick=()
 document.querySelectorAll('.mbtn').forEach(b=>{ b.setAttribute('aria-pressed',+b.dataset.m===MODELE);
   b.onclick=()=>{ const q=new URLSearchParams(location.search); if(b.dataset.m==='2') q.set('modele','gravillons'); else q.delete('modele'); location.search=q.toString(); }; });
 if(MODELE===2) document.querySelector('.teinte:not(.modele)').style.display='none';
+window.__vue=(p,t)=>{ interagi=true; camera.position.set(...p); CIBLE.set(...t); };
 controls.addEventListener('start',()=>{ interagi=true; $('aide').style.opacity=0; });
 
 function taille(){ const w=zone.clientWidth,h=zone.clientHeight; renderer.setSize(w,h,false); camera.aspect=w/h;
