@@ -265,7 +265,7 @@ function lesDeroules(C,x0,y0,e,z0,z1,matDessus,ech,r0,t0,t1){
   lesDeroules(C,xs[1],0,ePV,zA,zF,M.pv,1.2,0.085,0,0.82);
   const plan=new THREE.Plane(new THREE.Vector3(0,-1,0),0);
   const eq=B(xs[1],L,0,0.2,zA,zA+0.012,decoupe([M.chant,M.chant,M.chant,M.chant,M.pv,M.chant],plan),1.2); C.g.add(eq);
-  C.anims.push(t=>{ plan.constant=0.2*eOut(seg(t,0.8,1)); eq.visible=t>0.8; }); }
+  C.anims.push(t=>{ plan.constant=t>=1?50:0.2*eOut(seg(t,0.8,1)); eq.visible=t>0.8; }); }
 // 3 · isolant : panneaux posés un à un, joints décalés
 { const C=couche(2,[xs[2]+0.15,yIso,zF-0.3],0.62); const pw=1.2, pd=1.0, pan=[];
   for(let x=xs[2],r=0;x<L-0.001;x+=pw,r++){ const dz=(r%2)?0.5:0;
@@ -311,7 +311,7 @@ const hRel=0.58;
     so.visible=t>0.7; so.position.y=(1-eOut(seg(t,0.7,1)))*0.3; }); }
 // 7 · couvertine
 { const C=couche(7,[3.6,hAc+0.04,(zB+zA)/2],1.6);
-  const xC=3.2, e=0.012, cv=new THREE.Group();
+  const xC=0, e=0.012, cv=new THREE.Group();
   cv.add(B(xC,L,hAc+0.03,hAc+0.03+e,zB-0.05,zA+0.05,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zA+0.05,zA+0.05+e,M.laque,1), B(xC,L,hAc-0.08,hAc+0.03+e,zB-0.05-e,zB-0.05,M.laque,1));
   C.g.add(cv);
   C.anims.push(t=>{ const b=eOut(seg(t,0,1)); cv.position.set(0,(1-b)*0.8,0); cv.visible=t>0; }); }
@@ -319,9 +319,9 @@ const hRel=0.58;
 { const C=couche(8,[3.0,yC2+0.95,zA+0.1],1.85);
   const gc=new THREE.Group(), zG=zA+0.1, yH=yC2+1.1, yM=yC2+0.6;
   const tube=(x0,x1,y)=>{ const g=new THREE.CylinderGeometry(0.021,0.021,x1-x0,20); g.rotateZ(Math.PI/2); const m=new THREE.Mesh(g,M.alu); m.position.set((x0+x1)/2,y,zG); m.castShadow=true; return m; };
-  [3.0,4.2].forEach(x=>{ gc.add(B(x-0.025,x+0.025,hRel+0.12,yH+0.03,zG-0.015,zG+0.015,M.alu,0.6));
+  [0.25,1.55,2.85,4.15].forEach(x=>{ gc.add(B(x-0.025,x+0.025,hRel+0.12,yH+0.03,zG-0.015,zG+0.015,M.alu,0.6));
     gc.add(B(x-0.05,x+0.05,hRel+0.12,hRel+0.26,zA,zA+0.007,M.alu,0.6), B(x-0.02,x+0.02,hRel+0.16,hRel+0.22,zA+0.007,zG,M.alu,0.6)); });
-  gc.add(tube(2.85,L,yH), tube(2.85,L,yM)); C.g.add(gc);
+  gc.add(tube(0.05,L,yH), tube(0.05,L,yM)); C.g.add(gc);
   C.anims.push(t=>{ const g=eOut(seg(t,0,1)); gc.position.y=(1-g)*0.9; gc.visible=t>0; }); }
 
 // 9 · EP verticale dans un décaissement de 3 cm sous la surface de la dernière couche, avec sa crapaudine
