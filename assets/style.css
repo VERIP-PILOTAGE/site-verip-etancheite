@@ -466,3 +466,15 @@ footer.f h3.fh{display:block;color:#34473A;font-family:Archivo,sans-serif;font-s
 
 /* Champ piège anti-robots, invisible pour les visiteurs */
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+
+/* Bouton 3D de l'accueil (02/01/2027) : clignotement doux (moins d'une fois par seconde) et texte qui defile en boucle */
+.cta-cfg .btn.c3d{position:relative;overflow:hidden;width:360px;max-width:100%;padding-left:0;padding-right:0;justify-content:flex-start;white-space:nowrap;vertical-align:middle;animation:c3dHalo 1.4s ease-in-out infinite}
+.cta-cfg .btn.c3d::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:c3dClignote 1.4s ease-in-out infinite}
+.c3d-piste{position:relative;display:flex;flex:none;width:max-content;animation:c3dDefile 8s linear infinite}
+.c3d-piste span{flex:none;padding-right:70px}
+@keyframes c3dDefile{to{transform:translateX(-50%)}}
+@keyframes c3dClignote{0%,100%{opacity:0}50%{opacity:.75}}
+@keyframes c3dHalo{0%,100%{box-shadow:0 0 0 0 rgba(90,170,215,0)}50%{box-shadow:0 0 0 6px rgba(90,170,215,.55)}}
+.cta-cfg .btn.c3d:focus-visible,.cta-cfg .btn.c3d:focus-visible *{animation-play-state:paused}
+@media(hover:hover){.cta-cfg .btn.c3d:hover .c3d-piste{animation-play-state:paused}}
+@media(prefers-reduced-motion:reduce){.cta-cfg .btn.c3d{justify-content:center}.c3d-piste span{padding-right:0}.c3d-piste span+span{display:none}}
