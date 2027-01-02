@@ -26,6 +26,7 @@
    e.setAttribute('data-g',g);l.push(e)});
   return l}
  function mots(e){
+  if(/flex|grid/.test(getComputedStyle(e).display))return null;
   var w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),n,t=[],s=[];while(n=w.nextNode())if(/\S/.test(n.data))t.push(n);
   var nb=0;t.forEach(function(x){nb+=x.data.split(/[ \n\t\r]+/).length});if(nb>MAX_MOTS)return null;
   var ht=e.offsetHeight;

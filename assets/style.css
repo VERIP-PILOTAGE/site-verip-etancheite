@@ -484,3 +484,13 @@ html.g-attente main,html.g-attente footer,[data-g]{opacity:0}
 main,footer{overflow-x:clip}
 .g-mot{display:inline-block;text-decoration:inherit}
 @media print{[data-g]{opacity:1}}
+
+/* Accueil : prestations en petits carres qui tournent autour d'un cercle (assets/cercle.js, 02/01/2027) */
+.svc.rond{display:block;position:relative;max-width:600px;margin-left:auto!important;margin-right:auto!important}
+.svc.rond>a{position:absolute;left:50%;top:50%;width:var(--c);height:calc(var(--c)/2);margin:calc(var(--c)/-4) 0 0 calc(var(--c)/-2);padding:3px;display:flex;align-items:center;justify-content:center;text-align:center;background:linear-gradient(110deg,#B0DBA0,#A6D3EB)!important;border:0!important;border-radius:10px;box-shadow:0 6px 16px rgba(52,71,58,.14);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:box-shadow .2s ease,scale .2s ease;transform:none}
+.svc.rond>a b{display:block;margin:0;padding:0;font:700 15px/1.08 'Barlow Condensed',Archivo,sans-serif;color:var(--ink);max-width:100%}
+.svc.rond>a>span{display:none}
+.svc.rond>a.vise,.svc.rond>a:focus-visible{scale:1.06;box-shadow:0 10px 26px rgba(52,71,58,.22);z-index:2}
+.rond-centre{position:absolute;left:50%;top:50%;width:var(--d);height:var(--d);margin:calc(var(--d)/-2) 0 0 calc(var(--d)/-2);display:flex;align-items:center;justify-content:center;text-align:center}
+.svc .rond-centre span{display:flex;align-items:center;justify-content:center;color:var(--ink);font:700 clamp(17px,2.2vw,24px)/1.15 'Barlow Condensed',Archivo,sans-serif}
+@media(max-width:700px){.svc.rond{margin-left:-8px!important;margin-right:-8px!important}.svc.rond>a{padding:0}}
