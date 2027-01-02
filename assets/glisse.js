@@ -64,6 +64,13 @@
  /* on attend les polices (0,7 s au plus) pour que les lignes soient à leur vraie place */
  function depart(){var fait=0;function go(){if(!fait){fait=1;tout()}}setTimeout(go,700);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(go);else go()}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',depart);else depart();
- addEventListener('pageshow',function(e){if(e.persisted)tout()});
+ /* l'effet se rejoue à chaque retour : bouton retour, retour sur l'onglet ou l'application, lien vers un endroit de la même page */
+ var dernier=0;
+ function rejouer(){var t=performance.now(),x=document.activeElement;
+  if(t-dernier<1200||h.classList.contains('g-attente')||h.classList.contains('diapo-ouvert')||(x&&/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName)))return;
+  dernier=t;suite=0;tout()}
+ addEventListener('pageshow',function(e){if(e.persisted)rejouer()});
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)rejouer()});
+ addEventListener('hashchange',rejouer);
  setTimeout(function(){h.classList.remove('g-attente')},2500);
 })();
