@@ -468,6 +468,11 @@ main .cta-cfg a.btn.c3d.c3d{background:#A9D3EA;border-color:#A9D3EA;color:#2C3D3
 
 /* Bouton 3D de l'accueil (02/01/2027) : le fond passe du bleu au vert toutes les 3 secondes et texte qui defile en boucle */
 .cta-cfg .btn.c3d{position:relative;overflow:hidden;width:360px;max-width:100%;padding-left:0;padding-right:0;justify-content:flex-start;white-space:nowrap;vertical-align:middle;animation:c3dClignote 6s ease-in-out infinite}
+/* trait orange qui fait le tour du bouton en 2 secondes */
+main .cta-cfg a.btn.c3d{border-width:0;min-height:56px}
+.c3d-tour{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.c3d-tour rect{fill:none;stroke:#F0873A;stroke-width:10;stroke-dasharray:30 70;animation:c3dTour 2s linear infinite}
+@keyframes c3dTour{to{stroke-dashoffset:-100}}
 .c3d-piste{position:relative;display:flex;flex:none;width:max-content;animation:c3dDefile 8s linear infinite}
 .c3d-piste span{flex:none;padding-right:70px}
 @keyframes c3dDefile{to{transform:translateX(-50%)}}
