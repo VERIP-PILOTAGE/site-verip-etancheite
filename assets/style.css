@@ -478,3 +478,9 @@ footer.f h3.fh{display:block;color:#34473A;font-family:Archivo,sans-serif;font-s
 .cta-cfg .btn.c3d:focus-visible,.cta-cfg .btn.c3d:focus-visible *{animation-play-state:paused}
 @media(hover:hover){.cta-cfg .btn.c3d:hover .c3d-piste{animation-play-state:paused}}
 @media(prefers-reduced-motion:reduce){.cta-cfg .btn.c3d{justify-content:center}.c3d-piste span{padding-right:0}.c3d-piste span+span{display:none}}
+
+/* Apparition des pages de la droite vers la gauche, ligne par ligne (assets/glisse.js, 02/01/2027) */
+html.g-attente main,html.g-attente footer,[data-g]{opacity:0}
+main,footer{overflow-x:clip}
+.g-mot{display:inline-block;text-decoration:inherit}
+@media print{[data-g]{opacity:1}}
