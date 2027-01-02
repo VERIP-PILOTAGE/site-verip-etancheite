@@ -396,8 +396,8 @@ nav.m a.nav-cfg{background:#E3F2DC;color:#2F5A2A!important;border:1px solid #B9D
 nav.m a.nav-cfg:hover,nav.m a.nav-cfg[aria-current=page]{background:#D2EBC6;border-color:#9ED08C}
 @media(max-width:1180px){nav.m a.nav-cfg{align-self:flex-start;margin:6px 8px}}
 .cta-cfg{text-align:center;margin:28px 0 0}.cta-cfg .btn{font-size:1.05rem;padding:16px 28px;max-width:100%;white-space:normal}
-.cta-cfg .btn{background:#F7B27A!important;border-color:#F7B27A!important;color:#2C3D31!important}
-.cta-cfg .btn:hover{background:#F3A063!important;border-color:#F3A063!important}
+.cta-cfg .btn:not(.c3d){background:#F7B27A!important;border-color:#F7B27A!important;color:#2C3D31!important}
+.cta-cfg .btn:not(.c3d):hover{background:#F3A063!important;border-color:#F3A063!important}
 .nojs{margin:12px 0;padding:12px 16px;border-radius:10px;background:#FDF1E4;color:#7A4A12;line-height:1.5}
 .nojs a{color:#7A4A12;font-weight:700}
 main img{height:auto}
@@ -461,20 +461,17 @@ footer.f h3.fh{display:block;color:#34473A;font-family:Archivo,sans-serif;font-s
 
 /* Bouton bleu « toiture en 3D » à côté de « Composez votre terrasse » (29 déc. 2026) */
 .cta-cfg{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:14px}
-.cta-cfg .btn.c3d{background:#A9D3EA!important;border-color:#A9D3EA!important;color:#2C3D31!important}
-.cta-cfg .btn.c3d:hover{background:#94C6E2!important;border-color:#94C6E2!important}
+main .cta-cfg a.btn.c3d.c3d{background:#A9D3EA;border-color:#A9D3EA;color:#2C3D31!important}
 
 /* Champ piège anti-robots, invisible pour les visiteurs */
 .hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
 
-/* Bouton 3D de l'accueil (02/01/2027) : clignotement doux (moins d'une fois par seconde) et texte qui defile en boucle */
-.cta-cfg .btn.c3d{position:relative;overflow:hidden;width:360px;max-width:100%;padding-left:0;padding-right:0;justify-content:flex-start;white-space:nowrap;vertical-align:middle;animation:c3dHalo 1.4s ease-in-out infinite}
-.cta-cfg .btn.c3d::before{content:"";position:absolute;inset:0;background:#fff;opacity:0;animation:c3dClignote 1.4s ease-in-out infinite}
+/* Bouton 3D de l'accueil (02/01/2027) : le fond passe du bleu au vert toutes les 3 secondes et texte qui defile en boucle */
+.cta-cfg .btn.c3d{position:relative;overflow:hidden;width:360px;max-width:100%;padding-left:0;padding-right:0;justify-content:flex-start;white-space:nowrap;vertical-align:middle;animation:c3dClignote 6s ease-in-out infinite}
 .c3d-piste{position:relative;display:flex;flex:none;width:max-content;animation:c3dDefile 8s linear infinite}
 .c3d-piste span{flex:none;padding-right:70px}
 @keyframes c3dDefile{to{transform:translateX(-50%)}}
-@keyframes c3dClignote{0%,100%{opacity:0}50%{opacity:.75}}
-@keyframes c3dHalo{0%,100%{box-shadow:0 0 0 0 rgba(90,170,215,0)}50%{box-shadow:0 0 0 6px rgba(90,170,215,.55)}}
+@keyframes c3dClignote{0%,43%,100%{background-color:#A9D3EA;border-color:#A9D3EA}50%,93%{background-color:#9ED08C;border-color:#9ED08C}}
 .cta-cfg .btn.c3d:focus-visible,.cta-cfg .btn.c3d:focus-visible *{animation-play-state:paused}
 @media(hover:hover){.cta-cfg .btn.c3d:hover .c3d-piste{animation-play-state:paused}}
 @media(prefers-reduced-motion:reduce){.cta-cfg .btn.c3d{justify-content:center}.c3d-piste span{padding-right:0}.c3d-piste span+span{display:none}}
